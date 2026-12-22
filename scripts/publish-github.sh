@@ -11,9 +11,11 @@ cd "$(dirname "$0")/.."
 
 REPO="${1:-infinito}"
 VISIBILITY="${2:-public}"
+# gh is sometimes installed outside PATH (e.g. ~/.local/bin)
+[ -x "$HOME/.local/bin/gh" ] && case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac
 
 if ! command -v gh >/dev/null; then
-  echo "✗ gh not found — install it first:  brew install gh  (or https://cli.github.com)"
+  echo "✗ gh not found — install the GitHub CLI:  https://github.com/cli/cli/releases/latest  (or: brew install gh)"
   exit 1
 fi
 if ! gh auth status >/dev/null 2>&1; then
