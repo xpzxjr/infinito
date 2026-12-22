@@ -1,0 +1,37 @@
+{
+  "name": "infinito",
+  "version": "0.1.0",
+  "description": "The feed that is never fetched — always born. An open protocol and local-first engine for infinite, AI-generated, personally-tuned streams.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "infinito": "bin/infinito.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "public",
+    "channels",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "start": "node bin/infinito.mjs",
+    "test": "node --test",
+    "demo": "node scripts/build-demo.mjs"
+  },
+  "keywords": [
+    "ai",
+    "generative",
+    "feed",
+    "protocol",
+    "llm",
+    "streaming",
+    "local-first",
+    "agents"
+  ]
+}

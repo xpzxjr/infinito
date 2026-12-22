@@ -1,0 +1,36 @@
+name: Feature / idea
+description: A new channel, a protocol suggestion, a UI idea — anything that is not a bug.
+title: ""
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of idea?
+      options:
+        - New channel (channels/*.json)
+        - Protocol / spec change
+        - Provider / model backend
+        - Feed UI / UX
+        - Docs / translation
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What should exist, and what does it let a person do that they cannot do today?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered / prior art
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Are you up for opening a PR?
+      options:
+        - label: Yes, I'd like to try (I may need a nudge on where to start)
+        - label: I can help review or test instead

@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: ▶ Try the single-file demo first
+    url: https://xpzxjr.github.io/infinito/demo.html
+    about: It runs the whole engine in your browser — good for reproducing UI bugs.
+  - name: Read the protocol
+    url: https://github.com/xpzxjr/infinito/blob/main/docs/PROTOCOL.md
+    about: infinito/0.1 in full — objects, routes, conformance checklist.
+  - name: Challenge board
+    url: https://github.com/xpzxjr/infinito/blob/main/ROADMAP.md
+    about: Twelve hard problems that are all still unclaimed.

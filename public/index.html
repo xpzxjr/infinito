@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Infinito ∞ 无限流</title>
+  <meta name="description" content="The feed that is never fetched — always born. An open protocol and local-first engine for infinite, AI-generated, personally-tuned streams.">
+  <meta name="theme-color" content="#05060a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070810'/%3E%3Ctext x='32' y='45' font-size='42' text-anchor='middle' fill='%23b3a4ff'%3E%E2%88%9E%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Infinito">
+      <span class="brand-mark">∞</span>
+      <span class="brand-word">INFINITO</span>
+    </a>
+    <nav class="channels" id="channels" aria-label="Channels"></nav>
+    <div class="top-actions">
+      <button class="chip-btn on" id="autoBtn" type="button" title="自动播放下一片 (A)">自动播放</button>
+      <button class="chip-btn" id="panelBtn" type="button" title="兴趣向量" aria-label="兴趣向量">◔</button>
+    </div>
+  </header>
+
+  <main id="feed" class="feed" aria-live="polite"></main>
+
+  <aside class="panel" id="panel" aria-label="兴趣向量">
+    <h2>兴趣向量 <small>on-device</small></h2>
+    <div id="interestBars" class="bars">
+      <p class="dim">还没有信号。点赞、跳过，或者只是多停一会儿。</p>
+    </div>
+    <dl class="stats">
+      <div><dt>已生成</dt><dd id="statSeen">0</dd></div>
+      <div><dt>喜欢</dt><dd id="statLiked">0</dd></div>
+      <div><dt>跳过</dt><dd id="statSkipped">0</dd></div>
+      <div><dt>变异</dt><dd id="statMutated">0</dd></div>
+    </dl>
+    <p class="fineprint">每一条都是滑到眼前那一刻才生成的。<br>兴趣向量只存在这台设备上，永不离开。</p>
+    <p class="fineprint mono" id="modeLine"></p>
+  </aside>
+
+  <footer class="hintbar" id="hint">↑↓ 切换 · L 喜欢 · S 跳过 · M 变异 · A 自动播放</footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+{
+  "id": "curiosity-wire",
+  "name": "Curiosity Wire",
+  "nameEn": "Curiosity Wire",
+  "tagline": "One true thing you didn't ask for",
+  "taglineEn": "One true thing you didn't ask for",
+  "lang": "en",
+  "kind": "fact",
+  "cadenceMs": 9500,
+  "accent": "#80ffdb",
+  "baseTags": ["curiosity", "science"],
+  "motifs": ["constellation"],
+  "palettes": [
+    ["#040a12", "#12263a", "#80ffdb", "#ffd166"],
+    ["#070812", "#1f1b4d", "#a78bfa", "#fda4af"],
+    ["#050d0a", "#123524", "#9ef01a", "#fff3b0"]
+  ],
+  "materials": [
+    {
+      "t": "Octopuses have three hearts — and two of them stop when they swim",
+      "s": "octopus hearts",
+      "b": "Two hearts pump blood through the gills; a third handles the rest of the body, and it pauses while the animal jets forward. Their blood is blue, built on copper instead of iron.",
+      "r": "Three hearts, blue blood, and a brain that is partly in its arms. Evolution was showing off.",
+      "tags": ["animals", "ocean", "biology"]
+    },
+    {
+      "t": "A day on Venus is longer than its year",
+      "s": "the Venus year",
+      "b": "Venus turns on its axis once every 243 Earth days, but completes an orbit around the Sun in 225. It also spins backwards, compared with nearly every other planet.",
+      "r": "You could celebrate one birthday on Venus and wait 243 days for the sun to come back around.",
+      "tags": ["space", "planets", "astronomy"]
+    },
+    {
+      "t": "Most of the oxygen you breathe comes from the ocean",
+      "s": "ocean oxygen",
+      "b": "Phytoplankton — drifting, mostly single-celled photosynthesizers — are estimated to produce roughly half or more of the oxygen in Earth's atmosphere.",
+      "r": "Every second breath you take is partly a gift from something you cannot see.",
+      "tags": ["ocean", "biology", "climate"]
+    },
+    {
+      "t": "The Moon is drifting away from Earth — slowly",
+      "s": "the receding Moon",
+      "b": "Laser measurements show the Moon moving about 3.8 centimetres farther from Earth every year, while Earth's rotation slows and our days lengthen by roughly 1.7 milliseconds per century.",
+      "r": "In a few hundred million years, tonight's full Moon will look a little smaller than the one in your photos.",
+      "tags": ["moon", "space", "earth"]
+    },
+    {
+      "t": "Sharks are older than trees",
+      "s": "sharks and trees",
+      "b": "Sharks have been around for about 450 million years; the first true trees appeared roughly 385 million years ago. Sharks survived four of Earth's five mass extinctions.",
+      "r": "The ocean was keeping a grudge before the land learned to make shade.",
+      "tags": ["evolution", "ocean", "prehistory"]
+    },
+    {
+      "t": "There are more trees on Earth than stars in the Milky Way",
+      "s": "trees vs stars",
+      "b": "A 2015 study estimated roughly 3 trillion trees on Earth; the Milky Way holds an estimated 100 to 400 billion stars. Even at the high end of that range, the trees outnumber them several times over.",
+      "r": "We count stars for comfort and trees for building materials. Both habits could use an update.",
+      "tags": ["nature", "cosmos", "numbers"]
+    },
+    {
+      "t": "About 20 quadrillion ants live on Earth",
+      "s": "the ant census",
+      "b": "A 2022 estimate put the global ant population at roughly 20 quadrillion — about 2.5 million ants for every human. Their total biomass exceeds that of all wild birds and mammals combined.",
+      "r": "If ants ever decided to organise, the meeting would be longer than any we have held.",
+      "tags": ["insects", "nature", "numbers"]
+    },
+    {
+      "t": "Roughly 44 lightning bolts strike Earth every second",
+      "s": "lightning frequency",
+      "b": "Satellite and ground observations put global lightning at about 44 flashes per second — well over a billion strikes a year, most of them over the tropics and open ocean.",
+      "r": "Somewhere, right now, the sky is arguing with the ground about something.",
+      "tags": ["weather", "earth", "physics"]
+    },
+    {
+      "t": "The Sahara feeds the Amazon",
+      "s": "Sahara dust",
+      "b": "Each year, winds carry tens of millions of tonnes of Saharan dust across the Atlantic. The phosphorus it delivers helps fertilise the Amazon rainforest, thousands of kilometres away.",
+      "r": "A desert is quietly funding a forest. Nobody sends it a receipt.",
+      "tags": ["climate", "earth", "nature"]
+    },
+    {
+      "t": "The Eiffel Tower is taller in summer",
+      "s": "thermal iron",
+      "b": "Iron expands when it warms, and the 330-metre tower can grow about 15 centimetres taller on hot days. It also sways a little in the wind — by design.",
+      "r": "Even monuments breathe. We just rarely stay long enough to notice.",
+      "tags": ["physics", "design", "cities"]
+    },
+    {
+      "t": "Honey buried with the dead is still edible",
+      "s": "tomb honey",
+      "b": "Archaeologists have found pots of honey in ancient Egyptian tombs that remained edible after thousands of years. Low water content, natural acidity and a trace of hydrogen peroxide keep it from spoiling.",
+      "r": "It is a shelf life longer than most civilisations. Chemistry's most patient preservative.",
+      "tags": ["food", "history", "chemistry"]
+    },
+    {
+      "t": "Wombats produce cube-shaped droppings",
+      "s": "cube poop",
+      "b": "Wombats are the only known animals whose droppings are cube-shaped. Their intestines have varying stiffness, and they stack the cubes to mark territory on rocks and logs.",
+      "r": "Geometry, evolved. A reminder that nature solves problems we never thought to ask.",
+      "tags": ["animals", "biology", "fun"]
+    }
+  ]
+}

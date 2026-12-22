@@ -1,0 +1,108 @@
+{
+  "id": "founder-almanac",
+  "name": "Founder's Almanac 2027",
+  "nameEn": "Founder's Almanac 2027",
+  "tagline": "Signals from a year that hasn't happened yet",
+  "taglineEn": "Signals from a year that hasn't happened yet",
+  "lang": "en",
+  "kind": "almanac",
+  "cadenceMs": 10500,
+  "accent": "#ffb86b",
+  "baseTags": ["startups", "futures"],
+  "motifs": ["signal"],
+  "palettes": [
+    ["#0c0806", "#3a1f0b", "#ff9e3d", "#ffe29a"],
+    ["#080a10", "#1c2a3a", "#63d2ff", "#ffd166"],
+    ["#0b0714", "#2c1745", "#ff6bd6", "#ffd166"]
+  ],
+  "materials": [
+    {
+      "sector": "SOLO",
+      "t": "The one-person, $1M-ARR company",
+      "s": "the solo unicorn",
+      "b": "Agent swarms do the work of a twelve-person team: support, onboarding, QA, outbound. The founder never hires; they orchestrate.",
+      "u": "The underdog detail: these companies break the startup playbook — no headcount, no office, no board.",
+      "tags": ["ai-agents", "solo", "startups"]
+    },
+    {
+      "sector": "SERVICES",
+      "t": "Private equity discovers the agent stack",
+      "s": "services roll-ups",
+      "b": "Roll-ups of HVAC, dental and accounting firms bolt on AI operations and take the margin. The software vendor becomes the acquirer.",
+      "u": "The underdog detail: the winners may be unglamorous firms with 400 tiny locations and one very good ops team.",
+      "tags": ["pe", "services", "ai-ops"]
+    },
+    {
+      "sector": "COMMERCE",
+      "t": "Every ad is generated for one viewer",
+      "s": "per-viewer creative",
+      "b": "Ad creative stops being a file and becomes a function: rendered per impression, in the viewer's own context, then retired.",
+      "u": "The underdog detail: brand-safety teams get an API, not a spreadsheet.",
+      "tags": ["ads", "commerce", "generative"]
+    },
+    {
+      "sector": "COMPUTE",
+      "t": "Compute co-ops buy idle GPUs from gamers",
+      "s": "the compute co-op",
+      "b": "Thousands of consumer cards are pooled into inference pools, scheduled like a grid, paid like a utility.",
+      "u": "The underdog detail: the moat is trust and scheduling, not hardware.",
+      "tags": ["compute", "infra", "coops"]
+    },
+    {
+      "sector": "ROBOTICS",
+      "t": "Robots get hired by the hour",
+      "s": "robotics-as-a-service",
+      "b": "Humanoids are sold as a service: no capex, no maintenance crew, just a rate per shift and a dashboard of uptime.",
+      "u": "The underdog detail: the first customers are night shifts nobody wants to cover.",
+      "tags": ["robotics", "bizmodel"]
+    },
+    {
+      "sector": "MEMORY",
+      "t": "Your AI remembers you — and charges rent",
+      "s": "memory-as-a-service",
+      "b": "Personal memory becomes a subscription layer, portable across models, licensed back to the apps that want to know you.",
+      "u": "The underdog detail: the first product is not a chatbot — it is an export button with a price tag.",
+      "tags": ["memory", "consumer", "agents"]
+    },
+    {
+      "sector": "TRUST",
+      "t": "Proof-of-human becomes a premium tier",
+      "s": "proof-of-human",
+      "b": "Verified-human content sits beside verified-human work, signed and stamped, as an antidote to the synthetic flood.",
+      "u": "The underdog detail: young people will pay for it the way they pay for not being advertised to.",
+      "tags": ["trust", "identity", "media"]
+    },
+    {
+      "sector": "VERTICAL AI",
+      "t": "The wedge is a fax machine",
+      "s": "fax-machine software",
+      "b": "Vertical agents win in industries where the workflow still runs on fax, spreadsheets and a phone tree. The moat is the fax machine, not the model.",
+      "u": "The underdog detail: nobody is building the agent for the 40-year-old legacy software that runs the world.",
+      "tags": ["vertical", "agents", "b2b"]
+    },
+    {
+      "sector": "EDGE",
+      "t": "Your old phone becomes an inference farm",
+      "s": "edge inference",
+      "b": "WebGPU and quantized models turn the devices already in pockets and drawers into a distributed network for private, offline-first intelligence.",
+      "u": "The underdog detail: the smartest model you own in 2027 may be the one that never leaves your phone.",
+      "tags": ["edge", "devices", "privacy"]
+    },
+    {
+      "sector": "DATA",
+      "t": "The new oil is the eval set",
+      "s": "eval-as-moat",
+      "b": "Whoever owns the gold-standard eval for a domain owns the frontier of that domain. Curated tasks, not scraped words, become the asset.",
+      "u": "The underdog detail: a 400-page rubric written by one domain expert is worth more than a terabyte of the web.",
+      "tags": ["evals", "data", "moats"]
+    },
+    {
+      "sector": "TECHBIO",
+      "t": "A weekend project enters a clinical trial",
+      "s": "weekend techbio",
+      "b": "Foundation models for proteins let a tiny lab design a molecule in a weekend, then pay a partner to carry it through approvals.",
+      "u": "The underdog detail: the bottleneck moves from discovery to the paperwork — and the paperwork gets automated next.",
+      "tags": ["techbio", "ai", "bio"]
+    }
+  ]
+}

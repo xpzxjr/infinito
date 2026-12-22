@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in the feed, the protocol or the demo is broken.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping! Screenshots and the exact command you ran go a long way.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Where did it happen?
+      options:
+        - Local server (node bin/infinito.mjs)
+        - Single-file demo (docs/demo.html / GitHub Pages)
+        - Tests (node --test)
+        - With an LLM provider configured
+        - Somewhere else / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. node bin/infinito.mjs
+        2. open http://localhost:8787/#cosmos-rewind-zh
+        3. press M
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: macOS 15 · Node 22.3 · Chrome 140
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output / logs
+      render: text

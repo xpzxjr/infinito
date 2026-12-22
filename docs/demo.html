@@ -1,0 +1,1953 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Infinito ∞ 无限流</title>
+  <meta name="description" content="The feed that is never fetched — always born. An open protocol and local-first engine for infinite, AI-generated, personally-tuned streams.">
+  <meta name="theme-color" content="#05060a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070810'/%3E%3Ctext x='32' y='45' font-size='42' text-anchor='middle' fill='%23b3a4ff'%3E%E2%88%9E%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <style>
+/* Infinito — the feed that is never fetched, always born. */
+
+:root {
+  --bg: #05060a;
+  --ink: #f5f3ee;
+  --dim: rgba(245, 243, 238, 0.6);
+  --line: rgba(255, 255, 255, 0.13);
+  --accent: #b3a4ff;
+  --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Noto Serif SC", "Songti SC", Georgia, "Times New Roman", "Noto Serif", serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --latin: "Space Grotesk", var(--sans);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+body {
+  background:
+    radial-gradient(60% 50% at 12% 8%, rgba(124, 92, 255, 0.14), transparent 70%),
+    radial-gradient(50% 45% at 92% 18%, rgba(255, 184, 107, 0.08), transparent 70%),
+    var(--bg);
+}
+
+button { font-family: inherit; }
+
+/* ------------------------------------------------------------ top bar */
+
+.topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 22px 26px;
+  background: linear-gradient(180deg, rgba(4, 5, 10, 0.82), rgba(4, 5, 10, 0));
+  pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  flex: none;
+}
+.brand-mark {
+  font-size: 1.65rem;
+  line-height: 1;
+  color: #b3a4ff;
+  text-shadow: 0 0 22px rgba(139, 123, 255, 0.9);
+  transform: translateY(-2px);
+}
+.brand-word {
+  font-family: var(--latin);
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.3em;
+}
+
+.channels {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 2px;
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 24px), transparent 100%);
+}
+.channels::-webkit-scrollbar { display: none; }
+
+.chan {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 12, 20, 0.5);
+  color: rgba(245, 243, 238, 0.8);
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.15s;
+}
+.chan:hover { color: #fff; transform: translateY(-1px); }
+.chan .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c, #b3a4ff);
+  box-shadow: 0 0 10px var(--c, #b3a4ff);
+}
+.chan.on {
+  color: #fff;
+  border-color: var(--c, #b3a4ff);
+  background: color-mix(in srgb, var(--c, #b3a4ff) 22%, rgba(10, 12, 20, 0.6));
+}
+
+.top-actions { display: flex; gap: 8px; flex: none; }
+
+.chip-btn {
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 12, 20, 0.5);
+  color: rgba(245, 243, 238, 0.82);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.chip-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.chip-btn.on {
+  color: #fff;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, rgba(10, 12, 20, 0.6));
+}
+
+/* ------------------------------------------------------------ feed */
+
+.feed {
+  height: 100dvh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.feed::-webkit-scrollbar { display: none; }
+
+.card {
+  position: relative;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  --accent: #b3a4ff;
+}
+
+.card canvas.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 5, 10, 0.5) 0%,
+    rgba(4, 5, 10, 0) 20%,
+    rgba(4, 5, 10, 0.12) 42%,
+    rgba(4, 5, 10, 0.84) 78%,
+    rgba(4, 5, 10, 0.97) 100%
+  );
+}
+
+.card-inner {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  width: min(680px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 96px 26px calc(64px + env(safe-area-inset-bottom, 0px));
+}
+
+.lineage {
+  align-self: flex-start;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  padding: 5px 10px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.kicker {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.kicker::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--accent);
+  display: inline-block;
+}
+
+.headline {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(2rem, 6.4vw, 3.5rem);
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  margin: 0 0 20px;
+  text-wrap: balance;
+  text-shadow: 0 2px 44px rgba(0, 0, 0, 0.55);
+  min-height: 1.16em;
+}
+
+.body {
+  font-size: clamp(0.98rem, 2.5vw, 1.1rem);
+  line-height: 1.9;
+  color: rgba(245, 243, 238, 0.9);
+  margin: 0 0 20px;
+  white-space: pre-line;
+  text-wrap: pretty;
+  min-height: 3.8em;
+  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.5);
+}
+
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  margin-left: 2px;
+  color: var(--accent);
+  animation: blink 0.9s steps(2, start) infinite;
+}
+@keyframes blink { to { visibility: hidden; } }
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-bottom: 18px;
+  min-height: 28px;
+}
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 6px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 12, 20, 0.4);
+  color: rgba(245, 243, 238, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  text-transform: uppercase;
+}
+
+.why {
+  flex-basis: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: rgba(245, 243, 238, 0.62);
+}
+.why .spark { color: var(--accent); flex: none; transform: translateY(1px); }
+
+.hook {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 10, 18, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 16px;
+  padding: 13px 14px;
+  margin-bottom: 18px;
+}
+.hook-q { font-size: 0.86rem; color: rgba(245, 243, 238, 0.92); margin-bottom: 10px; }
+.hook-opts { display: flex; gap: 8px; }
+.opt {
+  flex: 1 1 0;
+  padding: 10px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(245, 243, 238, 0.9);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, transform 0.12s;
+}
+.opt:hover { background: rgba(255, 255, 255, 0.1); }
+.opt:active { transform: scale(0.98); }
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: #fff;
+}
+.hook-note {
+  display: none;
+  margin-top: 9px;
+  font-size: 0.72rem;
+  color: var(--dim);
+}
+.hook.voted .hook-note { display: block; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.act {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(12, 14, 24, 0.52);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.12s, background 0.2s, border-color 0.2s;
+}
+.act:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-1px); }
+.act:active { transform: scale(0.96); }
+.act .ico { font-size: 1rem; line-height: 1; }
+.act small { font-family: var(--mono); font-size: 0.66rem; opacity: 0.5; }
+.act.like.on {
+  border-color: #ff6b8b;
+  background: rgba(255, 107, 139, 0.22);
+  color: #fff;
+}
+.act.like.on .ico { animation: pop 0.35s ease; }
+@keyframes pop { 50% { transform: scale(1.45); } }
+.act.mutate:hover { border-color: var(--accent); }
+
+.timer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  z-index: 4;
+}
+.timer i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+}
+
+/* ------------------------------------------------------------ interest panel */
+
+.panel {
+  position: fixed;
+  right: 22px;
+  top: 86px;
+  width: 264px;
+  z-index: 10;
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(8, 10, 16, 0.68);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--ink);
+  display: none;
+}
+.panel h2 {
+  margin: 0 0 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.panel h2 small {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 0.62rem;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+}
+
+.bars { display: flex; flex-direction: column; gap: 8px; min-height: 40px; }
+.bars .dim { margin: 0; font-size: 0.76rem; line-height: 1.6; color: var(--dim); }
+
+.bar {
+  display: grid;
+  grid-template-columns: 88px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+}
+.bar-tag {
+  font-family: var(--mono);
+  color: rgba(245, 243, 238, 0.85);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.bar-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent), var(--accent));
+  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bar-w {
+  font-family: var(--mono);
+  text-align: right;
+  color: var(--dim);
+  font-size: 0.68rem;
+}
+.bar.neg .bar-track i { background: rgba(255, 107, 139, 0.7); }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 16px 0 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.stats div { text-align: left; }
+.stats dt { font-size: 0.62rem; color: var(--dim); margin-bottom: 3px; }
+.stats dd { margin: 0; font-family: var(--mono); font-size: 0.95rem; font-weight: 600; color: var(--ink); }
+
+.fineprint {
+  margin: 0 0 6px;
+  font-size: 0.68rem;
+  line-height: 1.6;
+  color: rgba(245, 243, 238, 0.42);
+}
+.fineprint.mono { font-family: var(--mono); font-size: 0.62rem; margin-top: 8px; color: var(--accent); opacity: 0.8; }
+
+/* wide screens: panel always visible */
+@media (min-width: 1280px) {
+  .panel { display: block; }
+  #panelBtn { display: none; }
+}
+/* narrow screens: panel is a bottom sheet, opened by the ◔ button */
+@media (max-width: 1279px) {
+  .panel.open {
+    display: block;
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    top: auto;
+    width: auto;
+    max-height: 64dvh;
+    overflow-y: auto;
+    z-index: 30;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  }
+}
+
+.hintbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  z-index: 8;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  color: rgba(245, 243, 238, 0.34);
+  pointer-events: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}
+
+/* ------------------------------------------------------------ small screens */
+
+@media (max-width: 760px) {
+  .topbar { gap: 10px; padding: 12px 14px 22px; }
+  .brand-word { display: none; }
+  .brand-mark { font-size: 1.45rem; }
+  .card-inner { padding: 88px 18px calc(52px + env(safe-area-inset-bottom, 0px)); }
+  .headline { font-size: clamp(1.8rem, 8.6vw, 2.6rem); margin-bottom: 16px; }
+  .body { font-size: 0.95rem; line-height: 1.85; }
+  .act { padding: 9px 13px; font-size: 0.82rem; gap: 6px; }
+  .act small { display: none; }
+  .hintbar { display: none; }
+  .chip-btn { padding: 7px 10px; font-size: 0.72rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed { scroll-behavior: auto; }
+  .caret { animation: none; }
+  .bar-track i { transition: none; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Infinito">
+      <span class="brand-mark">∞</span>
+      <span class="brand-word">INFINITO</span>
+    </a>
+    <nav class="channels" id="channels" aria-label="Channels"></nav>
+    <div class="top-actions">
+      <button class="chip-btn on" id="autoBtn" type="button" title="自动播放下一片 (A)">自动播放</button>
+      <button class="chip-btn" id="panelBtn" type="button" title="兴趣向量" aria-label="兴趣向量">◔</button>
+    </div>
+  </header>
+
+  <main id="feed" class="feed" aria-live="polite"></main>
+
+  <aside class="panel" id="panel" aria-label="兴趣向量">
+    <h2>兴趣向量 <small>on-device</small></h2>
+    <div id="interestBars" class="bars">
+      <p class="dim">还没有信号。点赞、跳过，或者只是多停一会儿。</p>
+    </div>
+    <dl class="stats">
+      <div><dt>已生成</dt><dd id="statSeen">0</dd></div>
+      <div><dt>喜欢</dt><dd id="statLiked">0</dd></div>
+      <div><dt>跳过</dt><dd id="statSkipped">0</dd></div>
+      <div><dt>变异</dt><dd id="statMutated">0</dd></div>
+    </dl>
+    <p class="fineprint">每一条都是滑到眼前那一刻才生成的。<br>兴趣向量只存在这台设备上，永不离开。</p>
+    <p class="fineprint mono" id="modeLine"></p>
+  </aside>
+
+  <footer class="hintbar" id="hint">↑↓ 切换 · L 喜欢 · S 跳过 · M 变异 · A 自动播放</footer>
+
+  <script type="module">
+/* ---- generated by scripts/build-demo.mjs — do not edit docs/demo.html by hand ---- */
+window.INFINITO_DEMO = true;
+const DEMO_CHANNELS = [{"id":"cosmos-rewind-zh","name":"宇宙重播","nameEn":"Cosmos Rewind","tagline":"把演化史倒回去，重开一局","taglineEn":"Rewind the tape of life and deal a new hand","lang":"zh","kind":"counterfactual","cadenceMs":9500,"accent":"#8b7bff","baseTags":["cosmos","counterfactual"],"motifs":["orbit","nebula"],"palettes":[["#05071a","#1b1a52","#7c5cff","#ffb86b"],["#040912","#0f2a4a","#4cc9f0","#f72585"],["#0a0618","#3a1c5c","#e0aaff","#80ffdb"]],"materials":[{"era":"35 亿年前","p":"最早的生命没有学会光合作用","c":"地球的氧气永远停留在百万分之一的水平。生命在海底热泉旁边缓慢地铺开，却从未点燃那场持续二十亿年的窒息与爆发。","e":"没有臭氧层，陆地至今裸露在紫外线下——这颗星球的舞台，永远只属于海洋。","tags":["biology","chemistry","ocean"],"id":"cosmos-rewind-zh#01"},{"era":"5.4 亿年前","p":"寒武纪没有长出第一只眼睛","c":"光不再值得被追逐。捕食者与猎物都留在黑暗里，靠触觉与化学信号谈判，演化于是拐进了一条缓慢、柔软、几乎没有盔甲的路。","e":"没有军备竞赛，就没有三叶虫的复眼，也没有后来所有靠“看见”统治世界的动物。","tags":["evolution","biology","senses"],"id":"cosmos-rewind-zh#02"},{"era":"6600 万年前","p":"那颗小行星偏了三千公里","c":"恐龙继续演化了六千万年。它们越来越小、越来越快、越来越像会思考的乌鸦，而哺乳动物仍停留在夜行的小兽里。","e":"智慧的种子没有被播下——或者说，它被种在了另一副骨架里。","tags":["dinosaur","evolution","counterfactual"],"id":"cosmos-rewind-zh#03"},{"era":"4.5 亿年前","p":"月球从未被撞出来","c":"地球自转变成每天只有六小时，季风像失控的风扇一样横扫大陆。潮汐几乎不存在，海岸线安静得可怕，而生命的登陆失去了那片练腿的泥滩。","e":"没有月亮，夜晚黑得彻底。最早抬头看天的生物，什么也看不见。","tags":["astronomy","moon","earth"],"id":"cosmos-rewind-zh#04"},{"era":"2.4 亿年前","p":"真菌先发明了农业","c":"菌丝网络开始主动种植、浇灌并收割微生物，进而驯化了会把孢子带去新大陆的昆虫。演化第一次出现了“谁在养谁”的模糊地带。","e":"如果这套系统再往前一步，今天写历史书的可能就是一朵蘑菇。","tags":["fungi","evolution","agriculture"],"id":"cosmos-rewind-zh#05"},{"era":"20 万年前","p":"火从未被驯服","c":"人类没有灶台，也就没有围坐的火塘。语言仍在，但少了那圈每晚把人们留在一起的火光，故事只能在白天赶路时讲。","e":"我们可能依然聪明，但几乎不会有机会闲聊——而闲聊，也许才是文明的起点。","tags":["human","language","culture"],"id":"cosmos-rewind-zh#06"},{"era":"1.2 万年前","p":"冰河期从未结束","c":"猛犸象仍在草原上迁徙，人类跟着兽群走，从不把种子插进土里。农业没有发生，村庄没有出现，文字与王权也就无处附着。","e":"我们仍是地球上最厉害的猎人之一，只是从未拥有过一座城市。","tags":["human","agriculture","climate"],"id":"cosmos-rewind-zh#07"},{"era":"40 亿年前","p":"地球被潮汐锁定","c":"一半永昼，一半长夜。生命只能挤在晨昏线上那条很窄的温带里，随着风缓慢迁移，像一条绕着星球流动的河。","e":"没有昼夜，就没有梦，也没有“明天”。","tags":["astronomy","earth","evolution"],"id":"cosmos-rewind-zh#08"},{"era":"3 亿年前","p":"昆虫没能学会消化木质素","c":"森林死后不再腐烂，一层层压成煤，碳被锁回地下。大气里的氧气一路攀升，巨型蜻蜓铺满了天空。","e":"而一亿年后的人类，会从地下挖出这片黑色的森林，点着它，跑完整个工业革命。","tags":["insects","energy","evolution"],"id":"cosmos-rewind-zh#09"},{"era":"5.5 亿年前","p":"神经第一次长在了植物身上","c":"捕蝇草学会了等待，榕树学会了记住，一片雨林开始像一个人那样“注意”。只是它的思考比我们慢一百万倍。","e":"当它终于想出第一句话时，人类可能还没出现。","tags":["plants","evolution","intelligence"],"id":"cosmos-rewind-zh#10"},{"era":"1000 万年前","p":"人类的喉咙没能下降","c":"我们发出的仍然是黑猩猩式的喉音，复杂语法无从谈起。但我们的手很巧，于是把语言刻进了石头和绳结里。","e":"文明照样延续——只是每一个字，都要用拳头或一根绳来写。","tags":["human","language","culture"],"id":"cosmos-rewind-zh#11"},{"era":"今天","p":"我们真的造出了会思考的机器","c":"它起初只是词语的统计，后来学会了在你开口之前，把整个世界重新排布一遍。于是“未来”第一次变成了一种可以刷新的东西。","e":"你此刻正在看的这一条，就是那条岔路继续往下走的样子。","tags":["ai","future","now"],"id":"cosmos-rewind-zh#12"}]},{"id":"curiosity-wire","name":"Curiosity Wire","nameEn":"Curiosity Wire","tagline":"One true thing you didn't ask for","taglineEn":"One true thing you didn't ask for","lang":"en","kind":"fact","cadenceMs":9500,"accent":"#80ffdb","baseTags":["curiosity","science"],"motifs":["constellation"],"palettes":[["#040a12","#12263a","#80ffdb","#ffd166"],["#070812","#1f1b4d","#a78bfa","#fda4af"],["#050d0a","#123524","#9ef01a","#fff3b0"]],"materials":[{"t":"Octopuses have three hearts — and two of them stop when they swim","s":"octopus hearts","b":"Two hearts pump blood through the gills; a third handles the rest of the body, and it pauses while the animal jets forward. Their blood is blue, built on copper instead of iron.","r":"Three hearts, blue blood, and a brain that is partly in its arms. Evolution was showing off.","tags":["animals","ocean","biology"],"id":"curiosity-wire#01"},{"t":"A day on Venus is longer than its year","s":"the Venus year","b":"Venus turns on its axis once every 243 Earth days, but completes an orbit around the Sun in 225. It also spins backwards, compared with nearly every other planet.","r":"You could celebrate one birthday on Venus and wait 243 days for the sun to come back around.","tags":["space","planets","astronomy"],"id":"curiosity-wire#02"},{"t":"Most of the oxygen you breathe comes from the ocean","s":"ocean oxygen","b":"Phytoplankton — drifting, mostly single-celled photosynthesizers — are estimated to produce roughly half or more of the oxygen in Earth's atmosphere.","r":"Every second breath you take is partly a gift from something you cannot see.","tags":["ocean","biology","climate"],"id":"curiosity-wire#03"},{"t":"The Moon is drifting away from Earth — slowly","s":"the receding Moon","b":"Laser measurements show the Moon moving about 3.8 centimetres farther from Earth every year, while Earth's rotation slows and our days lengthen by roughly 1.7 milliseconds per century.","r":"In a few hundred million years, tonight's full Moon will look a little smaller than the one in your photos.","tags":["moon","space","earth"],"id":"curiosity-wire#04"},{"t":"Sharks are older than trees","s":"sharks and trees","b":"Sharks have been around for about 450 million years; the first true trees appeared roughly 385 million years ago. Sharks survived four of Earth's five mass extinctions.","r":"The ocean was keeping a grudge before the land learned to make shade.","tags":["evolution","ocean","prehistory"],"id":"curiosity-wire#05"},{"t":"There are more trees on Earth than stars in the Milky Way","s":"trees vs stars","b":"A 2015 study estimated roughly 3 trillion trees on Earth; the Milky Way holds an estimated 100 to 400 billion stars. Even at the high end of that range, the trees outnumber them several times over.","r":"We count stars for comfort and trees for building materials. Both habits could use an update.","tags":["nature","cosmos","numbers"],"id":"curiosity-wire#06"},{"t":"About 20 quadrillion ants live on Earth","s":"the ant census","b":"A 2022 estimate put the global ant population at roughly 20 quadrillion — about 2.5 million ants for every human. Their total biomass exceeds that of all wild birds and mammals combined.","r":"If ants ever decided to organise, the meeting would be longer than any we have held.","tags":["insects","nature","numbers"],"id":"curiosity-wire#07"},{"t":"Roughly 44 lightning bolts strike Earth every second","s":"lightning frequency","b":"Satellite and ground observations put global lightning at about 44 flashes per second — well over a billion strikes a year, most of them over the tropics and open ocean.","r":"Somewhere, right now, the sky is arguing with the ground about something.","tags":["weather","earth","physics"],"id":"curiosity-wire#08"},{"t":"The Sahara feeds the Amazon","s":"Sahara dust","b":"Each year, winds carry tens of millions of tonnes of Saharan dust across the Atlantic. The phosphorus it delivers helps fertilise the Amazon rainforest, thousands of kilometres away.","r":"A desert is quietly funding a forest. Nobody sends it a receipt.","tags":["climate","earth","nature"],"id":"curiosity-wire#09"},{"t":"The Eiffel Tower is taller in summer","s":"thermal iron","b":"Iron expands when it warms, and the 330-metre tower can grow about 15 centimetres taller on hot days. It also sways a little in the wind — by design.","r":"Even monuments breathe. We just rarely stay long enough to notice.","tags":["physics","design","cities"],"id":"curiosity-wire#10"},{"t":"Honey buried with the dead is still edible","s":"tomb honey","b":"Archaeologists have found pots of honey in ancient Egyptian tombs that remained edible after thousands of years. Low water content, natural acidity and a trace of hydrogen peroxide keep it from spoiling.","r":"It is a shelf life longer than most civilisations. Chemistry's most patient preservative.","tags":["food","history","chemistry"],"id":"curiosity-wire#11"},{"t":"Wombats produce cube-shaped droppings","s":"cube poop","b":"Wombats are the only known animals whose droppings are cube-shaped. Their intestines have varying stiffness, and they stack the cubes to mark territory on rocks and logs.","r":"Geometry, evolved. A reminder that nature solves problems we never thought to ask.","tags":["animals","biology","fun"],"id":"curiosity-wire#12"}]},{"id":"founder-almanac","name":"Founder's Almanac 2027","nameEn":"Founder's Almanac 2027","tagline":"Signals from a year that hasn't happened yet","taglineEn":"Signals from a year that hasn't happened yet","lang":"en","kind":"almanac","cadenceMs":10500,"accent":"#ffb86b","baseTags":["startups","futures"],"motifs":["signal"],"palettes":[["#0c0806","#3a1f0b","#ff9e3d","#ffe29a"],["#080a10","#1c2a3a","#63d2ff","#ffd166"],["#0b0714","#2c1745","#ff6bd6","#ffd166"]],"materials":[{"sector":"SOLO","t":"The one-person, $1M-ARR company","s":"the solo unicorn","b":"Agent swarms do the work of a twelve-person team: support, onboarding, QA, outbound. The founder never hires; they orchestrate.","u":"The underdog detail: these companies break the startup playbook — no headcount, no office, no board.","tags":["ai-agents","solo","startups"],"id":"founder-almanac#01"},{"sector":"SERVICES","t":"Private equity discovers the agent stack","s":"services roll-ups","b":"Roll-ups of HVAC, dental and accounting firms bolt on AI operations and take the margin. The software vendor becomes the acquirer.","u":"The underdog detail: the winners may be unglamorous firms with 400 tiny locations and one very good ops team.","tags":["pe","services","ai-ops"],"id":"founder-almanac#02"},{"sector":"COMMERCE","t":"Every ad is generated for one viewer","s":"per-viewer creative","b":"Ad creative stops being a file and becomes a function: rendered per impression, in the viewer's own context, then retired.","u":"The underdog detail: brand-safety teams get an API, not a spreadsheet.","tags":["ads","commerce","generative"],"id":"founder-almanac#03"},{"sector":"COMPUTE","t":"Compute co-ops buy idle GPUs from gamers","s":"the compute co-op","b":"Thousands of consumer cards are pooled into inference pools, scheduled like a grid, paid like a utility.","u":"The underdog detail: the moat is trust and scheduling, not hardware.","tags":["compute","infra","coops"],"id":"founder-almanac#04"},{"sector":"ROBOTICS","t":"Robots get hired by the hour","s":"robotics-as-a-service","b":"Humanoids are sold as a service: no capex, no maintenance crew, just a rate per shift and a dashboard of uptime.","u":"The underdog detail: the first customers are night shifts nobody wants to cover.","tags":["robotics","bizmodel"],"id":"founder-almanac#05"},{"sector":"MEMORY","t":"Your AI remembers you — and charges rent","s":"memory-as-a-service","b":"Personal memory becomes a subscription layer, portable across models, licensed back to the apps that want to know you.","u":"The underdog detail: the first product is not a chatbot — it is an export button with a price tag.","tags":["memory","consumer","agents"],"id":"founder-almanac#06"},{"sector":"TRUST","t":"Proof-of-human becomes a premium tier","s":"proof-of-human","b":"Verified-human content sits beside verified-human work, signed and stamped, as an antidote to the synthetic flood.","u":"The underdog detail: young people will pay for it the way they pay for not being advertised to.","tags":["trust","identity","media"],"id":"founder-almanac#07"},{"sector":"VERTICAL AI","t":"The wedge is a fax machine","s":"fax-machine software","b":"Vertical agents win in industries where the workflow still runs on fax, spreadsheets and a phone tree. The moat is the fax machine, not the model.","u":"The underdog detail: nobody is building the agent for the 40-year-old legacy software that runs the world.","tags":["vertical","agents","b2b"],"id":"founder-almanac#08"},{"sector":"EDGE","t":"Your old phone becomes an inference farm","s":"edge inference","b":"WebGPU and quantized models turn the devices already in pockets and drawers into a distributed network for private, offline-first intelligence.","u":"The underdog detail: the smartest model you own in 2027 may be the one that never leaves your phone.","tags":["edge","devices","privacy"],"id":"founder-almanac#09"},{"sector":"DATA","t":"The new oil is the eval set","s":"eval-as-moat","b":"Whoever owns the gold-standard eval for a domain owns the frontier of that domain. Curated tasks, not scraped words, become the asset.","u":"The underdog detail: a 400-page rubric written by one domain expert is worth more than a terabyte of the web.","tags":["evals","data","moats"],"id":"founder-almanac#10"},{"sector":"TECHBIO","t":"A weekend project enters a clinical trial","s":"weekend techbio","b":"Foundation models for proteins let a tiny lab design a molecule in a weekend, then pay a partner to carry it through approvals.","u":"The underdog detail: the bottleneck moves from discovery to the paperwork — and the paperwork gets automated next.","tags":["techbio","ai","bio"],"id":"founder-almanac#11"}]},{"id":"midnight-radio-zh","name":"凌晨三点电台","nameEn":"Midnight Radio","tagline":"写给还没睡的人","taglineEn":"For everyone still awake at 3 a.m.","lang":"zh","kind":"radio","cadenceMs":11000,"accent":"#5ec8e5","baseTags":["night","city"],"motifs":["rain"],"palettes":[["#04070f","#0d1f33","#5ec8e5","#f4d58d"],["#07060f","#1b1638","#9d8cff","#ffb4a2"],["#05100f","#12302b","#6ee7b7","#fde68a"]],"materials":[{"t":"便利店第二盏灯","l":["凌晨的便利店只剩第二盏灯还亮着。","关东煮冒着热气，像有人替这座城市留了一句没说完的话。","你推门进去，风铃响了两次——一次为你，一次为刚刚离开的人。"],"tags":["night","city","stranger"],"id":"midnight-radio-zh#01"},{"t":"没发出去的那条消息","l":["你打了三百个字，又一个一个删掉。","最后只留下一个句号，像在门口放了块石头，假装有人来过。","其实没有发送键，比较勇敢。"],"tags":["night","love","unsent"],"id":"midnight-radio-zh#02"},{"t":"旧手机里的备忘录","l":["一台开不了机的旧手机里，存着五年前的购物清单。","“牛奶、灯泡、给妈妈打电话。”","前两样都过期了，第三样永远来得及。"],"tags":["night","memory","family"],"id":"midnight-radio-zh#03"},{"t":"凌晨的自动售货机","l":["自动售货机比大多数人都懂你。","它从不问你怎么还没睡，只是把最后一罐咖啡缓缓地推到你面前。","咔哒一声——像是说：拿吧，今晚算我请。"],"tags":["night","city","kindness"],"id":"midnight-radio-zh#04"},{"t":"楼顶的风","l":["楼顶的风把城市的噪音吹成了海。","你站在水泥的礁石上，看楼下警笛明明灭灭，像一群不会游的鱼。","站一会儿就好，夜风不收门票。"],"tags":["night","city","solitude"],"id":"midnight-radio-zh#05"},{"t":"末班地铁的空座位","l":["末班地铁上，每个人都有一个空座位守着。","不是不想坐，是想让这一天的疲惫，好歹有个自己的位置。","下一站，门开之前，记得深呼吸。"],"tags":["night","city","commute"],"id":"midnight-radio-zh#06"},{"t":"耳机里的一段前奏","l":["有些歌不需要副歌。","前奏响起的那七秒，就够把一整个夏天从抽屉里拽出来。","然后时间继续，你继续，谁也没发现。"],"tags":["night","music","memory"],"id":"midnight-radio-zh#07"},{"t":"没关的客厅电视","l":["客厅的电视还亮着，声音开得很小。","像一个人替房子守着呼吸。","你路过的时候听见了一句对白：“没关系，我们还有时间。”"],"tags":["night","home","tv"],"id":"midnight-radio-zh#08"},{"t":"冰箱的嗡嗡声","l":["凌晨三点，房间里最大的声音来自冰箱。","它已经替你认真地想了很久：明天吃什么，还够不够，要不要省着点。","你从没谢过它，可它从没停过。"],"tags":["night","home","little-things"],"id":"midnight-radio-zh#09"},{"t":"阳台上没收回来的衬衫","l":["一件白衬衫在阳台上飘了一夜。","它替你把风喝饱了，把月亮擦亮了，把别人家吵架的声音都抖干净了。","明天穿上它，就像穿着一个好梦。"],"tags":["night","home","softness"],"id":"midnight-radio-zh#10"},{"t":"凌晨的空白标签页","l":["浏览器里还开着一个空白标签页，像一扇没找到房间的门。","我们刷着一条又一条流，其实是在等一个能对上的人。","页面加载中——"],"tags":["night","internet","now"],"id":"midnight-radio-zh#11"}]}];
+/* ---- public/muse.mjs ---- */
+/**
+ * Infinito Muse — the isomorphic generation core.
+ *
+ * Runs unchanged in the browser (single-file demo) and in Node (server mode).
+ * Zero dependencies. Deterministic for a given (channel, seq, parent, now).
+ *
+ *   draft   = { kicker, headline, body, tags[], hook }
+ *   shard   = draft + protocol envelope (spec, id, visual, why, parent, generator…)
+ *
+ * The built-in procedural Muse is the "zero-key" fallback: it needs no model,
+ * no network, no API key. The server can swap in any LLM through a provider;
+ * its draft goes through the exact same finalizeShard() envelope.
+ */
+
+const SPEC = 'infinito/0.1';
+const MUSE_VERSION = 'infinito-muse-0.1';
+
+/* ------------------------------------------------------------------ */
+/* Deterministic randomness                                            */
+/* ------------------------------------------------------------------ */
+
+function hashStr(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pick(rng, arr) {
+  return arr[Math.floor(rng() * arr.length) % arr.length];
+}
+
+function uniq(arr) {
+  return [...new Set(arr)];
+}
+
+const pad = (n, w = 3) => String(n).padStart(w, '0');
+
+/* ------------------------------------------------------------------ */
+/* Interest vector — lives on the user's device, never uploaded        */
+/* ------------------------------------------------------------------ */
+
+function createInterest() {
+  return { weights: {}, count: 0 };
+}
+
+function topTags(interest, n = 6) {
+  return Object.entries(interest.weights)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([tag, weight]) => ({ tag, weight }));
+}
+
+/**
+ * Signals: 'like' (+1) · 'skip' (−0.7) · 'dwell' (0…1.5, scaled by dwellMs)
+ * Weights decay 1% per observation so taste is allowed to drift.
+ */
+function applyFeedback(interest, shard, signal, dwellMs = 0) {
+  if (!shard || !Array.isArray(shard.tags)) return interest;
+  let delta = 0;
+  if (signal === 'like') delta = 1;
+  else if (signal === 'skip') delta = -0.7;
+  else if (signal === 'dwell') delta = Math.max(0, Math.min(1.5, dwellMs / 40000));
+  else return interest;
+
+  for (const tag of shard.tags) {
+    const next = (interest.weights[tag] ?? 0) + delta;
+    interest.weights[tag] = Math.max(-2, Math.min(6, next));
+  }
+  for (const k of Object.keys(interest.weights)) interest.weights[k] *= 0.99;
+  interest.count += 1;
+  return interest;
+}
+
+/* ------------------------------------------------------------------ */
+/* "Why you're seeing this" — every shard explains its own push        */
+/* ------------------------------------------------------------------ */
+
+function explainWhy(lang, tags, weights) {
+  const w = weights || {};
+  const hits = tags.filter((t) => (w[t] || 0) > 0.05).sort((a, b) => (w[b] || 0) - (w[a] || 0)).slice(0, 2);
+  const top = Object.entries(w).sort((a, b) => b[1] - a[1]).filter(([, v]) => v > 0.05).slice(0, 1).map(([k]) => k);
+
+  if (lang === 'zh') {
+    if (hits.length) return `你最近对「${hits.join('」「')}」停留更久，所以推给你。`;
+    if (top.length) return `换个方向：跳出「${top[0]}」，随机探索一条新岔路。`;
+    return '第一次见面：先随机走走，你滑久了它就会懂你。';
+  }
+  if (hits.length) return `You lingered on ${hits.join(' & ')} lately — so here is more of it.`;
+  if (top.length) return `A detour away from ${top[0]} — exploring something new.`;
+  return 'First contact: random for now. Keep scrolling and it learns.';
+}
+
+/* ------------------------------------------------------------------ */
+/* Polls per channel kind                                              */
+/* ------------------------------------------------------------------ */
+
+const POLLS = {
+  counterfactual: {
+    zh: [
+      { q: '你敢搬进这条时间线吗？', options: ['敢', '不敢'] },
+      { q: '这条岔路，你想继续往下看吗？', options: ['想看', '太黑了'] },
+      { q: '如果只能保留一个世界——', options: ['原来的', '这条'] },
+    ],
+    en: [
+      { q: 'Would you live in this timeline?', options: ['In', 'Pass'] },
+      { q: 'Keep pulling this thread?', options: ['Pull it', 'Too dark'] },
+    ],
+  },
+  almanac: {
+    en: [
+      { q: 'Would you bet on this for 2027?', options: ['Yes', 'Not yet'] },
+      { q: 'Feature, or a company?', options: ['Feature', 'Company'] },
+      { q: 'Is the wedge big enough?', options: ['Big enough', 'Too narrow'] },
+    ],
+    zh: [
+      { q: '2027 年，你会押注它吗？', options: ['会', '先观望'] },
+      { q: '这是功能，还是一家公司？', options: ['功能', '公司'] },
+    ],
+  },
+  radio: {
+    zh: [
+      { q: '此刻的你——', options: ['还醒着', '在梦里'] },
+      { q: '要不要把这句话发给那个人？', options: ['发', '算了'] },
+      { q: '听完这首，就去睡吗？', options: ['好', '再等等'] },
+      { q: '你那边现在几点？', options: ['也很晚', '还早'] },
+    ],
+    en: [
+      { q: 'Are you still awake?', options: ['Still awake', 'Dreaming'] },
+      { q: 'Send it?', options: ['Send', 'Leave it'] },
+    ],
+  },
+  fact: {
+    en: [
+      { q: 'Did you know this?', options: ['Yep', 'Nope'] },
+      { q: 'Did that just bend your brain a little?', options: ['Yes', 'No'] },
+      { q: 'Tell a friend tonight?', options: ['Definitely', 'Maybe'] },
+    ],
+    zh: [
+      { q: '你之前知道吗？', options: ['知道', '不知道'] },
+      { q: '今晚讲给朋友听？', options: ['一定', '也许'] },
+    ],
+  },
+};
+
+const RADIO_ENDINGS = [
+  '夜还长，别急着回答。',
+  '把这句话留在风里，风会替你转交。',
+  '如果此刻还有谁没睡，就当是说给他听的。',
+  '晚安，如果还说得出口的话。',
+];
+
+/* ------------------------------------------------------------------ */
+/* Composers — one per channel kind. Each returns a draft.             */
+/* `other` is set when this shard is a mutation (crossover).           */
+/* ------------------------------------------------------------------ */
+
+function composeCounterfactual(rng, ch, m, other, seq) {
+  const zh = ch.lang === 'zh';
+  let headline;
+  let body;
+  if (other) {
+    headline = zh ? `如果${m.p}，而且${other.p}` : `What if ${m.p} — and also ${other.p}`;
+    body = zh
+      ? `${m.c}${pick(rng, ['另一边，', '而在另一条岔路上，', '再叠上另一个变量：'])}${other.c}${pick(rng, [m.e, other.e])}`
+      : `${m.c} Meanwhile, ${other.c} ${pick(rng, [m.e, other.e])}`;
+  } else {
+    headline = zh ? (rng() < 0.22 ? `假如${m.p}` : `如果${m.p}`) : `What if ${m.p}`;
+    body = `${m.c}${m.e}`;
+  }
+  return {
+    kicker: zh ? `岔路 #${pad(seq)} · ${m.era || '另一条时间线'}` : `FORK #${pad(seq)} · ${m.era || 'alternate timeline'}`,
+    headline,
+    body,
+    tags: uniq([...m.tags, ...(other ? other.tags : [])]).slice(0, 4),
+    hook: pick(rng, POLLS.counterfactual[ch.lang] || POLLS.counterfactual.en),
+  };
+}
+
+function composeAlmanac(rng, ch, m, other, seq) {
+  const headline = other ? `${m.s} × ${other.s}` : m.t;
+  const body = other
+    ? `Two 2027 signals collide. ${m.b} Now add ${other.s}: ${other.b}`
+    : `${m.b} ${m.u}`;
+  return {
+    kicker: `SIGNAL #${pad(seq)} · ${m.sector || channelSector(ch)}`,
+    headline,
+    body,
+    tags: uniq([...m.tags, ...(other ? other.tags : [])]).slice(0, 4),
+    hook: pick(rng, POLLS.almanac[ch.lang] || POLLS.almanac.en),
+  };
+}
+
+function channelSector(ch) {
+  return (ch.baseTags && ch.baseTags[0]) || '2027';
+}
+
+function composeRadio(rng, ch, m, other, seq) {
+  const headline = other ? `${m.t}，还有${other.t}` : m.t;
+  const body = other
+    ? `${m.l[0]}\n${other.l[1]}\n${pick(rng, RADIO_ENDINGS)}`
+    : m.l.join('\n');
+  return {
+    kicker: `凌晨 3:${pad((seq * 17 + 3) % 60, 2)} · 第 ${pad(seq, 2)} 封`,
+    headline,
+    body,
+    tags: uniq([...m.tags, ...(other ? other.tags : [])]).slice(0, 4),
+    hook: pick(rng, POLLS.radio[ch.lang] || POLLS.radio.zh),
+  };
+}
+
+function composeFact(rng, ch, m, other, seq) {
+  const headline = other ? `${m.s} × ${other.s}` : m.t;
+  const body = other ? `${m.b} Meanwhile — ${other.b}` : `${m.b} ${m.r}`;
+  return {
+    kicker: `CURIOSITY WIRE · #${pad(seq)}`,
+    headline,
+    body,
+    tags: uniq([...m.tags, ...(other ? other.tags : [])]).slice(0, 4),
+    hook: pick(rng, POLLS.fact[ch.lang] || POLLS.fact.en),
+  };
+}
+
+const COMPOSERS = {
+  counterfactual: composeCounterfactual,
+  almanac: composeAlmanac,
+  radio: composeRadio,
+  fact: composeFact,
+};
+
+/* ------------------------------------------------------------------ */
+/* Envelope                                                            */
+/* ------------------------------------------------------------------ */
+
+function normalizeTag(t) {
+  return String(t).toLowerCase().trim().replace(/[^a-z0-9\u4e00-\u9fff-]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function finalizeShard({ channel, draft, parent = null, interest = null, seq = 1, now = Date.now(), rng = null }) {
+  const r = rng || mulberry32(hashStr([channel.id, seq, parent?.id ?? '', now].join('|')));
+  const palettes = channel.palettes && channel.palettes.length
+    ? channel.palettes
+    : [['#0a0c1a', '#1d1b4b', '#7c5cff', '#ffb86b']];
+  const palette = pick(r, palettes);
+  const motifs = channel.motifs && channel.motifs.length ? channel.motifs : ['orbit'];
+  const motif = pick(r, motifs);
+
+  const tags = uniq(
+    (Array.isArray(draft.tags) && draft.tags.length ? draft.tags : channel.baseTags || [channel.kind])
+      .map(normalizeTag)
+      .filter(Boolean),
+  ).slice(0, 5);
+
+  const why = draft.why || explainWhy(channel.lang, tags, interest?.weights || null);
+  const id = 'sh_' + hashStr([channel.id, seq, parent?.id ?? '', draft.headline].join('|')).toString(36).padStart(7, '0').slice(0, 7);
+
+  return {
+    spec: SPEC,
+    id,
+    channel: channel.id,
+    seq,
+    createdAt: new Date(now).toISOString(),
+    lang: channel.lang,
+    kicker: String(draft.kicker || '').slice(0, 60),
+    headline: String(draft.headline || '').slice(0, 120),
+    body: String(draft.body || '').slice(0, 600),
+    tags,
+    visual: { motif, palette, seed: Math.floor(r() * 1e9) },
+    hook: draft.hook && draft.hook.q ? { type: 'poll', question: String(draft.hook.q).slice(0, 90), options: (draft.hook.options || []).slice(0, 2).map((o) => String(o).slice(0, 24)) } : null,
+    why,
+    parent: parent?.id ?? null,
+    material: draft.material ?? null,
+    generator: draft.generator || { provider: 'procedural', model: MUSE_VERSION },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* The procedural generator                                            */
+/* ------------------------------------------------------------------ */
+
+function generateShard({ channel, parent = null, interest = null, seq = 1, exclude = [], now = Date.now() }) {
+  const rng = mulberry32(hashStr([channel.id, seq, parent?.id ?? '', now].join('|')));
+  const weights = interest?.weights ?? {};
+  const all = channel.materials || [];
+  if (!all.length) throw new Error(`channel "${channel.id}" has no materials`);
+  const pool = all.filter((m) => !exclude.includes(m.id));
+  const materials = pool.length ? pool : all;
+
+  // Greedy weighted choice: tags the listener lingers on pull harder, plus a
+  // dash of randomness so the stream never collapses into one theme.
+  function choose(skipId = null) {
+    let best = null;
+    let bestScore = -Infinity;
+    for (const m of materials) {
+      if (skipId && m.id === skipId) continue;
+      let fit = 0;
+      for (const t of m.tags || []) fit += Math.max(0, weights[t] || 0);
+      const score = fit + rng() * 1.4;
+      if (score > bestScore) {
+        bestScore = score;
+        best = m;
+      }
+    }
+    return best;
+  }
+
+  const parentMaterial = parent?.material ? all.find((m) => m.id === parent.material) : null;
+  let material;
+  let other = null;
+  if (parentMaterial) {
+    material = parentMaterial;
+    other = choose(parentMaterial.id);
+  } else {
+    material = choose();
+  }
+  if (!material) material = materials[0];
+
+  const compose = COMPOSERS[channel.kind] || composeCounterfactual;
+  const draft = compose(rng, channel, material, other, seq);
+  draft.material = material.id;
+
+  return finalizeShard({ channel, draft, parent, interest, seq, now, rng });
+}
+
+/* ------------------------------------------------------------------ */
+/* Streaming helpers                                                   */
+/* ------------------------------------------------------------------ */
+
+function chunkText(text, lang = 'zh') {
+  const out = [];
+  if (!text) return out;
+  if (lang === 'zh') {
+    for (let i = 0; i < text.length; i += 3) out.push(text.slice(i, i + 3));
+  } else {
+    const words = text.match(/\S+\s*/g) || [];
+    for (let i = 0; i < words.length; i += 2) out.push(words[i] + (words[i + 1] || ''));
+  }
+  return out;
+}
+/* ---- public/engine.mjs ---- */
+/**
+ * Infinito Engine — the stateful loop that turns a Channel into a stream of Shards.
+ *
+ * Isomorphic: the Node server runs it with real SSE pacing; the single-file demo
+ * runs the very same engine inside the browser. Zero dependencies.
+ *
+ *   const engine = createEngine({ channels })
+ *   for await (const ev of engine.stream({ channelId })) { … }   // meta → delta… → ready
+ *   engine.feedback({ shardId, signal: 'like', dwellMs })
+ */
+
+
+const SIGNALS = new Set(['like', 'skip', 'dwell']);
+
+function createEngine({ channels = [], provider = null, now = () => Date.now() } = {}) {
+  const byId = new Map(channels.map((c) => [c.id, c]));
+  const interest = createInterest();
+  const store = new Map(); // shard id → shard (in-memory lineage in v0.1)
+  const seqByChannel = new Map();
+
+  function snapshotInterest() {
+    return {
+      count: interest.count,
+      tags: topTags(interest, 8)
+        .filter((t) => t.weight > 0.01)
+        .map((t) => ({ tag: t.tag, weight: Math.round(t.weight * 100) / 100 })),
+    };
+  }
+
+  function publicChannel(c) {
+    return {
+      id: c.id,
+      name: c.name,
+      nameEn: c.nameEn || c.name,
+      tagline: c.tagline || '',
+      taglineEn: c.taglineEn || '',
+      lang: c.lang,
+      kind: c.kind,
+      cadenceMs: c.cadenceMs || 9000,
+      accent: c.accent || '#7c5cff',
+      materialCount: (c.materials || []).length,
+    };
+  }
+
+  return {
+    listChannels: () => channels.map(publicChannel),
+    hasChannel: (id) => byId.has(id),
+    getInterest: snapshotInterest,
+
+    /**
+     * Stream one shard: `meta` → `delta`* → `ready`.
+     * `mutate` = id of a previous shard → the new shard is its child (crossover).
+     * `exclude` = recently seen material ids, to avoid repeats.
+     */
+    async *stream({ channelId, mutate = null, exclude = [] } = {}) {
+      const channel = byId.get(channelId);
+      if (!channel) throw new Error(`unknown channel: ${channelId}`);
+
+      const parent = mutate ? store.get(mutate) || null : null;
+      const seq = (seqByChannel.get(channelId) || 0) + 1;
+      seqByChannel.set(channelId, seq);
+
+      let shard = null;
+      if (provider) {
+        try {
+          const draft = await provider({
+            channel,
+            parent,
+            interest: interest.weights,
+            exclude,
+            now: now(),
+          });
+          if (draft && draft.headline && draft.body) {
+            shard = finalizeShard({ channel, draft, parent, interest, seq, now: now() });
+          }
+        } catch {
+          shard = null; // provider hiccup → procedural Muse takes over
+        }
+      }
+      if (!shard) {
+        shard = generateShard({ channel, parent, interest, seq, exclude, now: now() });
+      }
+
+      store.set(shard.id, shard);
+
+      const { body, ...meta } = shard;
+      yield { event: 'meta', data: meta };
+      for (const chunk of chunkText(body, channel.lang)) {
+        yield { event: 'delta', data: { text: chunk } };
+      }
+      yield {
+        event: 'ready',
+        data: { id: shard.id, body, hook: shard.hook, tags: shard.tags, why: shard.why, parent: shard.parent },
+      };
+    },
+
+    feedback({ shardId, signal, dwellMs = 0 } = {}) {
+      const shard = store.get(shardId);
+      if (shard && SIGNALS.has(signal)) {
+        applyFeedback(interest, shard, signal, Number(dwellMs) || 0);
+      }
+      return snapshotInterest();
+    },
+  };
+}
+/* ---- public/app.js ---- */
+/**
+ * Infinito feed client.
+ * Works in two modes with the same code:
+ *   - server mode: talks SSE to /api/shard (Node server in src/)
+ *   - demo mode:   runs the same engine in the browser (single-file docs/demo.html)
+ */
+
+
+
+/* ============================================================ helpers */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+
+function el(tag, cls, html) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html !== undefined) n.innerHTML = html;
+  return n;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const TAU = Math.PI * 2;
+
+/* ============================================================ state */
+
+const state = {
+  transport: null,
+  channels: [],
+  channel: null,
+  cards: [],
+  active: null,
+  auto: true,
+  pickedPoll: 0,
+  stats: { seen: 0, liked: 0, skipped: 0, mutated: 0 },
+  recent: new Map(), // channelId → recent material ids (sent as ?exclude=)
+};
+
+let feedEl = null;
+let io = null;
+
+/* ============================================================ transport */
+
+function createServerTransport(channels) {
+  return {
+    mode: 'server',
+    async listChannels() {
+      return channels;
+    },
+    async *stream(query) {
+      const qs = new URLSearchParams({ channel: query.channelId });
+      if (query.mutate) qs.set('mutate', query.mutate);
+      if (query.exclude && query.exclude.length) qs.set('exclude', query.exclude.join(','));
+      const res = await fetch('/api/shard?' + qs.toString());
+      if (!res.ok || !res.body) throw new Error('shard request failed: ' + res.status);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf('\n\n')) >= 0) {
+          const frame = buf.slice(0, idx);
+          buf = buf.slice(idx + 2);
+          let event = 'message';
+          let data = '';
+          for (const line of frame.split('\n')) {
+            if (line.startsWith('event:')) event = line.slice(6).trim();
+            else if (line.startsWith('data:')) data += line.slice(5).trim();
+          }
+          if (!data) continue;
+          yield { event, data: JSON.parse(data) };
+        }
+      }
+    },
+    async feedback(p) {
+      const r = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(p),
+      });
+      if (!r.ok) throw new Error('feedback failed: ' + r.status);
+      return r.json();
+    },
+  };
+}
+
+function createLocalTransport(channels) {
+  const engine = createEngine({ channels });
+  return {
+    mode: 'demo',
+    async listChannels() {
+      return engine.listChannels();
+    },
+    async *stream(query) {
+      const delay = 14;
+      for await (const ev of engine.stream(query)) {
+        if (ev.event === 'delta' && delay) await sleep(delay);
+        yield ev;
+      }
+    },
+    async feedback(p) {
+      return engine.feedback(p);
+    },
+  };
+}
+
+async function resolveTransport() {
+  // Single-file demo (docs/demo.html): never touch the network at all.
+  if (window.INFINITO_DEMO && typeof DEMO_CHANNELS !== 'undefined') return createLocalTransport(DEMO_CHANNELS);
+  try {
+    const res = await fetch('/api/channels');
+    if (res.ok) {
+      const data = await res.json();
+      return createServerTransport(data.channels);
+    }
+  } catch {
+    /* not served by the Node server → fall back to demo mode */
+  }
+  if (typeof DEMO_CHANNELS !== 'undefined') return createLocalTransport(DEMO_CHANNELS);
+  throw new Error('No channels: run the Infinito server, or open the single-file demo.');
+}
+
+/* ============================================================ generative art */
+
+function hexToRgba(hex, a = 1) {
+  let h = String(hex || '#000000').replace('#', '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const n = parseInt(h, 16);
+  if (Number.isNaN(n)) return `rgba(255,255,255,${a})`;
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+
+function drawStars(ctx, w, h, rng, n, alpha = 1) {
+  const k = w / 800;
+  for (let i = 0; i < n; i++) {
+    ctx.beginPath();
+    ctx.arc(rng() * w, rng() * h, (0.4 + rng() * 1.3) * k + 0.3, 0, TAU);
+    ctx.fillStyle = `rgba(255,255,255,${(0.12 + rng() * 0.55) * alpha})`;
+    ctx.fill();
+  }
+}
+
+function drawOrbit(ctx, w, h, rng, pal) {
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, pal[0]);
+  bg.addColorStop(0.55, pal[1]);
+  bg.addColorStop(1, pal[0]);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  drawStars(ctx, w, h, rng, 170);
+
+  const cx = w * (0.58 + rng() * 0.2);
+  const cy = h * (0.2 + rng() * 0.12);
+  const R = Math.min(w, h) * (0.17 + rng() * 0.06);
+
+  const glow = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 3.4);
+  glow.addColorStop(0, hexToRgba(pal[2], 0.5));
+  glow.addColorStop(0.4, hexToRgba(pal[1], 0.3));
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+
+  const pg = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.08, cx, cy, R);
+  pg.addColorStop(0, pal[3]);
+  pg.addColorStop(0.55, pal[2]);
+  pg.addColorStop(1, pal[1]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, TAU);
+  ctx.fillStyle = pg;
+  ctx.fill();
+
+  const tilt = -0.35 - rng() * 0.25;
+  const rings = 5 + Math.floor(rng() * 4);
+  const k = w / 900;
+  for (let i = 0; i < rings; i++) {
+    const rx = R * (1.45 + i * 0.28 + rng() * 0.1);
+    const ry = rx * (0.24 + rng() * 0.06);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tilt);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
+    ctx.strokeStyle = i % 2 ? hexToRgba(pal[3], 0.14 + rng() * 0.2) : hexToRgba(pal[2], 0.22 + rng() * 0.24);
+    ctx.lineWidth = (1 + rng() * 1.6) * k + 0.4;
+    ctx.stroke();
+    const a = rng() * TAU;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * rx, Math.sin(a) * ry, (2 + rng() * 3.2) * k + 0.6, 0, TAU);
+    ctx.fillStyle = hexToRgba(pal[3], 0.9);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawNebula(ctx, w, h, rng, pal) {
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, pal[1]);
+  bg.addColorStop(0.5, pal[0]);
+  bg.addColorStop(1, pal[0]);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.globalCompositeOperation = 'lighter';
+  const cols = [pal[2], pal[1], pal[3], pal[2]];
+  for (let i = 0; i < 9; i++) {
+    const x = rng() * w;
+    const y = h * (0.06 + rng() * 0.5);
+    const r = Math.min(w, h) * (0.2 + rng() * 0.3);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const c = cols[i % cols.length];
+    g.addColorStop(0, hexToRgba(c, 0.32));
+    g.addColorStop(0.5, hexToRgba(c, 0.1));
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  drawStars(ctx, w, h, rng, 220);
+
+  ctx.beginPath();
+  ctx.arc(w * 0.5, h * 1.32, w * 0.72, Math.PI * 1.05, Math.PI * 1.95);
+  ctx.strokeStyle = hexToRgba(pal[3], 0.3);
+  ctx.lineWidth = 1.5 * (w / 900) + 0.5;
+  ctx.stroke();
+}
+
+function drawRain(ctx, w, h, rng, pal) {
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, pal[1]);
+  bg.addColorStop(0.62, pal[0]);
+  bg.addColorStop(1, pal[0]);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 12; i++) {
+    const x = rng() * w;
+    const y = h * (0.12 + rng() * 0.5);
+    const r = Math.min(w, h) * (0.04 + rng() * 0.12);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const c = i % 3 === 0 ? pal[3] : pal[2];
+    g.addColorStop(0, hexToRgba(c, 0.22));
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  const n = Math.floor(w / 5) + 60;
+  const k = w / 700;
+  for (let i = 0; i < n; i++) {
+    const x = rng() * (w + 200) - 100;
+    const y = rng() * h;
+    const len = (10 + rng() * 34) * k + 6;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - len * 0.18, y + len);
+    ctx.strokeStyle = i % 4 === 0 ? hexToRgba(pal[2], 0.28) : `rgba(255,255,255,${0.05 + rng() * 0.15})`;
+    ctx.lineWidth = (0.5 + rng() * 0.8) * (w / 900) + 0.3;
+    ctx.stroke();
+  }
+
+  const gg = ctx.createLinearGradient(0, h * 0.7, 0, h);
+  gg.addColorStop(0, hexToRgba(pal[2], 0));
+  gg.addColorStop(1, hexToRgba(pal[2], 0.18));
+  ctx.fillStyle = gg;
+  ctx.fillRect(0, h * 0.7, w, h * 0.3);
+}
+
+function drawSignal(ctx, w, h, rng, pal) {
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, pal[0]);
+  bg.addColorStop(0.55, pal[1]);
+  bg.addColorStop(1, pal[0]);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  drawStars(ctx, w, h * 0.45, rng, 70, 0.55);
+
+  const horizon = h * 0.58;
+  const sx = w * (0.28 + rng() * 0.44);
+  const sr = Math.min(w, h) * 0.13;
+  const sg = ctx.createRadialGradient(sx, horizon, 0, sx, horizon, sr * 3);
+  sg.addColorStop(0, hexToRgba(pal[3], 0.8));
+  sg.addColorStop(0.35, hexToRgba(pal[2], 0.36));
+  sg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sg;
+  ctx.fillRect(0, horizon - sr * 3, w, sr * 3);
+  ctx.beginPath();
+  ctx.arc(sx, horizon, sr, Math.PI, TAU);
+  ctx.fillStyle = hexToRgba(pal[3], 0.88);
+  ctx.fill();
+
+  ctx.strokeStyle = hexToRgba(pal[2], 0.2);
+  ctx.lineWidth = Math.max(1, w / 900);
+  const vx = w / 2;
+  const vy = horizon - h * 0.02;
+  for (let i = 0; i <= 14; i++) {
+    const bx = (i / 14 - 0.5) * w * 2.2 + vx;
+    ctx.beginPath();
+    ctx.moveTo(vx, vy);
+    ctx.lineTo(bx, h * 1.02);
+    ctx.stroke();
+  }
+  for (let i = 1; i <= 12; i++) {
+    const t = i / 12;
+    const y = horizon + (h - horizon) * (t * t * 0.96 + 0.02);
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  const bars = 16 + Math.floor(rng() * 10);
+  const bw = w / bars;
+  const maxH = Math.min(w, h) * 0.3;
+  for (let i = 0; i < bars; i++) {
+    const bh = maxH * (0.04 + Math.pow(rng(), 2.2) * 0.96);
+    const x = i * bw + bw * 0.2;
+    const wd = bw * 0.6;
+    const g = ctx.createLinearGradient(0, horizon - bh, 0, horizon);
+    g.addColorStop(0, hexToRgba(pal[2], 0.9));
+    g.addColorStop(1, hexToRgba(pal[2], 0.06));
+    ctx.fillStyle = g;
+    ctx.fillRect(x, horizon - bh, wd, bh);
+    ctx.fillStyle = hexToRgba(pal[3], 0.95);
+    ctx.fillRect(x, horizon - bh - 2, wd, 2.5);
+  }
+
+  ctx.fillStyle = hexToRgba(pal[3], 0.55);
+  ctx.fillRect(0, horizon - 1, w, 1.5);
+
+  const scanY = horizon - maxH * (0.3 + rng() * 0.6);
+  const lg = ctx.createLinearGradient(0, scanY - 14, 0, scanY + 14);
+  lg.addColorStop(0, 'rgba(0,0,0,0)');
+  lg.addColorStop(0.5, hexToRgba(pal[3], 0.16));
+  lg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lg;
+  ctx.fillRect(0, scanY - 14, w, 28);
+}
+
+function drawConstellation(ctx, w, h, rng, pal) {
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, pal[0]);
+  bg.addColorStop(0.5, pal[1]);
+  bg.addColorStop(1, pal[0]);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  drawStars(ctx, w, h, rng, 190);
+
+  const pts = [];
+  for (let i = 0; i < 26; i++) {
+    pts.push({ x: rng() * w * 0.86 + w * 0.07, y: h * (0.05 + rng() * 0.52), r: (1.4 + rng() * 2.2) * (w / 800) + 0.5 });
+  }
+  ctx.strokeStyle = hexToRgba(pal[2], 0.3);
+  ctx.lineWidth = Math.max(1, w / 1000);
+  for (let i = 0; i < pts.length; i++) {
+    const near = pts
+      .map((p, j) => ({ j, d: Math.hypot(p.x - pts[i].x, p.y - pts[i].y) }))
+      .filter((o) => o.j !== i)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 2);
+    for (const kk of near) {
+      if (kk.j < i) continue;
+      ctx.beginPath();
+      ctx.moveTo(pts[i].x, pts[i].y);
+      ctx.lineTo(pts[kk.j].x, pts[kk.j].y);
+      ctx.stroke();
+    }
+  }
+  for (const p of pts) {
+    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 5);
+    g.addColorStop(0, hexToRgba(pal[3], 0.55));
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * 5, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = pal[3];
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, TAU);
+    ctx.fill();
+  }
+
+  const cx = w * (0.6 + rng() * 0.2);
+  const cy = h * 0.3;
+  const R = Math.min(w, h) * 0.28;
+  ctx.strokeStyle = hexToRgba(pal[2], 0.35);
+  ctx.lineWidth = 1.5 * (w / 900) + 0.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, TAU);
+  ctx.stroke();
+  ctx.setLineDash([4, 8]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.62, 0, TAU);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function renderArt(canvas, visual) {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = (canvas.width = Math.max(1, Math.round(rect.width * dpr)));
+  const h = (canvas.height = Math.max(1, Math.round(rect.height * dpr)));
+  const ctx = canvas.getContext('2d');
+  const pal = (visual && visual.palette) || ['#05060a', '#1b1a52', '#8b7bff', '#ffb86b'];
+  const rng = mulberry32(((visual && visual.seed) || 1) >>> 0);
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = pal[0];
+  ctx.fillRect(0, 0, w, h);
+
+  const motif = visual && visual.motif;
+  if (motif === 'orbit') drawOrbit(ctx, w, h, rng, pal);
+  else if (motif === 'nebula') drawNebula(ctx, w, h, rng, pal);
+  else if (motif === 'rain') drawRain(ctx, w, h, rng, pal);
+  else if (motif === 'signal') drawSignal(ctx, w, h, rng, pal);
+  else drawConstellation(ctx, w, h, rng, pal);
+
+  const vg = ctx.createRadialGradient(w / 2, h * 0.42, Math.min(w, h) * 0.2, w / 2, h * 0.42, Math.max(w, h) * 0.8);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, w, h);
+}
+
+/* ============================================================ cards */
+
+function actionBtn(kind, icon, label, key) {
+  const b = el('button', 'act ' + kind);
+  b.type = 'button';
+  b.dataset.action = kind;
+  b.title = `${label} (${key})`;
+  const ico = el('span', 'ico');
+  ico.textContent = icon;
+  const txt = el('span');
+  txt.textContent = label;
+  const sm = el('small');
+  sm.textContent = key;
+  b.append(ico, txt, sm);
+  return b;
+}
+
+function createCard(channel) {
+  const root = el('article', 'card');
+  root.dataset.channel = channel.id;
+  root.style.setProperty('--accent', channel.accent || '#b3a4ff');
+
+  const canvas = el('canvas', 'art');
+  const veil = el('div', 'veil');
+
+  const inner = el('div', 'card-inner');
+  const lineage = el('div', 'lineage');
+  lineage.hidden = true;
+  const kicker = el('div', 'kicker');
+  const headline = el('h1', 'headline');
+  const body = el('p', 'body');
+  const textSpan = el('span', 'text');
+  const caret = el('span', 'caret');
+  caret.textContent = '▍';
+  body.append(textSpan, caret);
+
+  const metaRow = el('div', 'meta-row');
+  const tags = el('div', 'tags');
+  const why = el('div', 'why');
+  metaRow.append(tags, why);
+
+  const hook = el('div', 'hook');
+  hook.hidden = true;
+
+  const actions = el('div', 'actions');
+  const btnLike = actionBtn('like', '♥', '喜欢', 'L');
+  const btnSkip = actionBtn('skip', '↷', '跳过', 'S');
+  const btnMutate = actionBtn('mutate', '🧬', '变异', 'M');
+  actions.append(btnLike, btnSkip, btnMutate);
+
+  inner.append(lineage, kicker, headline, body, metaRow, hook, actions);
+
+  const timer = el('div', 'timer');
+  const timerBar = el('i');
+  timer.append(timerBar);
+
+  root.append(canvas, veil, inner, timer);
+
+  const card = {
+    el: root,
+    canvas,
+    lineage,
+    kicker,
+    headline,
+    textSpan,
+    caret,
+    tags,
+    why,
+    hook,
+    timerBar,
+    btns: { like: btnLike, skip: btnSkip, mutate: btnMutate },
+    channel,
+    shard: null,
+    bodyText: '',
+    ready: false,
+    shownAt: 0,
+    voted: false,
+    timerId: 0,
+  };
+
+  btnLike.addEventListener('click', () => onLike(card));
+  btnSkip.addEventListener('click', () => onSkip(card));
+  btnMutate.addEventListener('click', () => mutateFrom(card));
+
+  return card;
+}
+
+function applyMeta(card, meta) {
+  card.shard = { ...meta };
+  card.el.style.setProperty('--accent', meta.visual.palette[2] || card.channel.accent || '#b3a4ff');
+  card.kicker.textContent = meta.kicker || '';
+  card.headline.textContent = meta.headline || '';
+  renderArt(card.canvas, meta.visual);
+  if (meta.parent) {
+    card.lineage.hidden = false;
+    card.lineage.textContent = '🧬 变异自 ' + meta.parent;
+  }
+  if (card === state.active) {
+    document.documentElement.style.setProperty('--accent', meta.visual.palette[2] || card.channel.accent);
+  }
+  if (meta.material) {
+    const arr = state.recent.get(card.channel.id) || [];
+    arr.push(meta.material);
+    state.recent.set(card.channel.id, arr.slice(-12));
+  }
+}
+
+function renderHook(card, hook) {
+  card.hook.hidden = false;
+  card.hook.textContent = '';
+
+  const q = el('div', 'hook-q');
+  q.textContent = hook.question;
+  const opts = el('div', 'hook-opts');
+  const note = el('div', 'hook-note');
+  note.textContent = '已计入你的兴趣向量';
+
+  for (const option of hook.options) {
+    const b = el('button', 'opt');
+    b.type = 'button';
+    b.textContent = option;
+    b.addEventListener('click', () => {
+      if (card.voted) return;
+      card.voted = true;
+      b.classList.add('picked');
+      card.hook.classList.add('voted');
+    });
+    opts.append(b);
+  }
+  card.hook.append(q, opts, note);
+}
+
+function applyReady(card, ready) {
+  card.shard = { ...card.shard, ...ready };
+  card.ready = true;
+  card.caret.style.display = 'none';
+
+  card.tags.textContent = '';
+  for (const t of ready.tags || []) {
+    const s = el('span', 'tag');
+    s.textContent = '# ' + t;
+    card.tags.append(s);
+  }
+
+  card.why.textContent = '';
+  const spark = el('span', 'spark');
+  spark.textContent = '✦';
+  const wtxt = el('span');
+  wtxt.textContent = '为什么推给你：' + (ready.why || '');
+  card.why.append(spark, wtxt);
+
+  if (ready.hook) renderHook(card, ready.hook);
+
+  if (card === state.active) startTimer(card);
+  if (card === state.cards[state.cards.length - 1]) ensureNext(card);
+}
+
+async function streamCard(card, { mutate = null } = {}) {
+  const channelId = card.channel.id;
+  const exclude = mutate ? [] : (state.recent.get(channelId) || []).slice(-8);
+  const gen = state.transport.stream({ channelId, mutate, exclude });
+
+  try {
+    for await (const ev of gen) {
+      if (ev.event === 'meta') applyMeta(card, ev.data);
+      else if (ev.event === 'delta') {
+        card.bodyText += ev.data.text;
+        card.textSpan.textContent = card.bodyText;
+      } else if (ev.event === 'ready') applyReady(card, ev.data);
+      else if (ev.event === 'error') throw new Error(ev.data.message || 'stream error');
+    }
+  } catch (err) {
+    console.error('[infinito] stream failed', err);
+    card.caret.style.display = 'none';
+    if (!card.bodyText) {
+      card.kicker.textContent = '连接中断';
+      card.textSpan.textContent = '这一条没能生成出来。检查一下服务是否还在运行，然后点「跳过」继续。';
+      card.ready = true;
+    }
+  }
+}
+
+function appendCard({ channel, mutate = null, parent = null }) {
+  const card = createCard(channel);
+  if (parent) card.parentShard = parent;
+  state.cards.push(card);
+  feedEl.append(card.el);
+  if (io) io.observe(card.el);
+  streamCard(card, { mutate });
+  return card;
+}
+
+/* ============================================================ feed control */
+
+function ensureNext(card) {
+  if (state.channel !== card.channel) return;
+  const last = state.cards[state.cards.length - 1];
+  if (last === card) appendCard({ channel: card.channel });
+}
+
+function startTimer(card) {
+  clearTimer(card);
+  if (!state.auto || !card.ready) return;
+  const ms = card.channel.cadenceMs || 9000;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (state.active !== card || !state.auto) return;
+      card.timerBar.style.transition = `width ${ms}ms linear`;
+      card.timerBar.style.width = '100%';
+    });
+  });
+  card.timerId = setTimeout(() => {
+    if (state.active === card && state.auto) advance(card);
+  }, ms);
+}
+
+function clearTimer(card) {
+  if (!card) return;
+  clearTimeout(card.timerId);
+  card.timerId = 0;
+  card.timerBar.style.transition = 'none';
+  card.timerBar.style.width = '0%';
+}
+
+function activateCard(card) {
+  if (state.active === card) return;
+  clearTimer(state.active);
+  state.active = card;
+
+  for (const c of state.cards) c.el.classList.toggle('active', c === card);
+
+  if (!card.shownAt) {
+    card.shownAt = Date.now();
+    state.stats.seen += 1;
+    renderStats();
+  }
+  const accent = (card.shard && card.shard.visual && card.shard.visual.palette[2]) || card.channel.accent || '#b3a4ff';
+  document.documentElement.style.setProperty('--accent', accent);
+
+  ensureNext(card);
+  if (card.ready) startTimer(card);
+}
+
+function advance(card = state.active) {
+  if (!card) return;
+  const i = state.cards.indexOf(card);
+  let next = state.cards[i + 1];
+  if (!next) next = appendCard({ channel: state.channel });
+  next.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function back() {
+  const i = state.cards.indexOf(state.active);
+  if (i > 0) state.cards[i - 1].el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ============================================================ feedback */
+
+async function sendFeedback(card, signal, dwellMs = 0, silent = false) {
+  if (!card.shard || !card.shard.id) return null;
+  try {
+    const res = await state.transport.feedback({ shardId: card.shard.id, signal, dwellMs });
+    renderInterest(res);
+    return res;
+  } catch (err) {
+    if (!silent) console.warn('[infinito] feedback failed', err);
+    return null;
+  }
+}
+
+function onLike(card) {
+  if (card.btns.like.classList.contains('on')) return;
+  card.btns.like.classList.add('on');
+  state.stats.liked += 1;
+  renderStats();
+  clearTimer(card);
+  sendFeedback(card, 'like', Date.now() - card.shownAt);
+  setTimeout(() => advance(card), 420);
+}
+
+function onSkip(card) {
+  state.stats.skipped += 1;
+  renderStats();
+  clearTimer(card);
+  sendFeedback(card, 'skip', Date.now() - card.shownAt);
+  advance(card);
+}
+
+function mutateFrom(card) {
+  if (!card.shard || !card.shard.id) return;
+  const idx = state.cards.indexOf(card);
+  if (idx < 0) return;
+
+  // Rewrite the future: everything after this card is discarded.
+  for (const dead of state.cards.splice(idx + 1)) {
+    io.unobserve(dead.el);
+    clearTimer(dead);
+    dead.el.remove();
+  }
+  clearTimer(card);
+  state.stats.mutated += 1;
+  renderStats();
+
+  const child = appendCard({ channel: card.channel, mutate: card.shard.id, parent: card.shard });
+  child.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ============================================================ interest panel */
+
+function renderInterest(snapshot) {
+  const box = $('#interestBars');
+  if (!box) return;
+  const tags = (snapshot && snapshot.tags) || [];
+  box.textContent = '';
+  if (!tags.length) {
+    const p = el('p', 'dim');
+    p.textContent = '还没有信号。点赞、跳过，或者只是多停一会儿。';
+    box.append(p);
+    return;
+  }
+  const max = Math.max(...tags.map((t) => Math.abs(t.weight)), 0.001);
+  for (const { tag, weight } of tags) {
+    const row = el('div', 'bar' + (weight < 0 ? ' neg' : ''));
+    const name = el('span', 'bar-tag');
+    name.textContent = tag;
+    const track = el('span', 'bar-track');
+    const fill = el('i');
+    fill.style.width = Math.max(4, Math.round((Math.max(0, weight) / max) * 100)) + '%';
+    track.append(fill);
+    const w = el('span', 'bar-w');
+    w.textContent = (weight >= 0 ? '+' : '') + Number(weight).toFixed(1);
+    row.append(name, track, w);
+    box.append(row);
+  }
+}
+
+function renderStats() {
+  const s = state.stats;
+  const set = (id, v) => {
+    const n = document.getElementById(id);
+    if (n) n.textContent = String(v);
+  };
+  set('statSeen', s.seen);
+  set('statLiked', s.liked);
+  set('statSkipped', s.skipped);
+  set('statMutated', s.mutated);
+}
+
+/* ============================================================ channels & boot */
+
+function buildChannels() {
+  const wrap = $('#channels');
+  wrap.textContent = '';
+  for (const ch of state.channels) {
+    const b = el('button', 'chan');
+    b.type = 'button';
+    b.dataset.id = ch.id;
+    b.style.setProperty('--c', ch.accent || '#b3a4ff');
+    b.title = (ch.tagline || ch.name) + ' · ' + ch.materialCount + ' 份素材';
+    const dot = el('span', 'dot');
+    const nm = el('span');
+    nm.textContent = ch.name;
+    b.append(dot, nm);
+    b.addEventListener('click', () => switchChannel(ch));
+    wrap.append(b);
+  }
+}
+
+function switchChannel(channel) {
+  if (state.channel && state.channel.id === channel.id && state.cards.length) return;
+  clearTimer(state.active);
+  state.active = null;
+  for (const c of state.cards) {
+    if (io) io.unobserve(c.el);
+    clearTimer(c);
+  }
+  state.cards = [];
+  state.recent.set(channel.id, state.recent.get(channel.id) || []);
+  feedEl.textContent = '';
+  state.channel = channel;
+
+  for (const b of document.querySelectorAll('.chan')) b.classList.toggle('on', b.dataset.id === channel.id);
+  document.documentElement.style.setProperty('--accent', channel.accent || '#b3a4ff');
+  document.title = `${channel.name} · Infinito ∞`;
+  try {
+    history.replaceState(null, '', '#' + channel.id);
+  } catch { /* file:// demo */ }
+
+  feedEl.scrollTop = 0;
+  appendCard({ channel });
+}
+
+function bindKeys() {
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'arrowdown' || k === 'j' || k === ' ' || k === 'pagedown') {
+      e.preventDefault();
+      advance();
+    } else if (k === 'arrowup' || k === 'k' || k === 'pageup') {
+      e.preventDefault();
+      back();
+    } else if (k === 'l') {
+      if (state.active) onLike(state.active);
+    } else if (k === 's') {
+      if (state.active) onSkip(state.active);
+    } else if (k === 'm') {
+      if (state.active) mutateFrom(state.active);
+    } else if (k === 'a') {
+      toggleAuto();
+    }
+  });
+}
+
+function toggleAuto() {
+  state.auto = !state.auto;
+  const btn = $('#autoBtn');
+  btn.classList.toggle('on', state.auto);
+  btn.textContent = state.auto ? '自动播放' : '手动播放';
+  if (state.auto && state.active && state.active.ready) startTimer(state.active);
+  else clearTimer(state.active);
+}
+
+function bindResize() {
+  let t = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      for (const c of state.cards) {
+        if (c.shard && c.shard.visual) renderArt(c.canvas, c.shard.visual);
+      }
+    }, 180);
+  });
+}
+
+async function boot() {
+  feedEl = $('#feed');
+  try {
+    state.transport = await resolveTransport();
+    state.channels = await state.transport.listChannels();
+  } catch (err) {
+    feedEl.innerHTML = '';
+    const p = el('p', '');
+    p.style.cssText = 'padding:120px 24px;text-align:center;opacity:.7';
+    p.textContent = '没有可用的频道。请运行 node bin/infinito.mjs，或打开单文件演示 docs/demo.html。';
+    feedEl.append(p);
+    console.error(err);
+    return;
+  }
+
+  io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.55) continue;
+        const card = state.cards.find((c) => c.el === entry.target);
+        if (card) activateCard(card);
+      }
+    },
+    { root: feedEl, threshold: [0.55] },
+  );
+
+  const modeLine = $('#modeLine');
+  if (modeLine) {
+    modeLine.textContent = state.transport.mode === 'demo' ? '离线演示模式 · 单文件运行' : '本地引擎已连接 · infinito/0.1';
+  }
+
+  buildChannels();
+
+  const wanted = decodeURIComponent(location.hash.replace('#', ''));
+  const start = state.channels.find((c) => c.id === wanted) || state.channels[0];
+  switchChannel(start);
+
+  $('#autoBtn').addEventListener('click', toggleAuto);
+  $('#panelBtn').addEventListener('click', () => $('#panel').classList.toggle('open'));
+  bindKeys();
+  bindResize();
+}
+
+boot();
+</script>
+</body>
+</html>
