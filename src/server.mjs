@@ -29,6 +29,7 @@ const MIME = {
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -111,6 +112,12 @@ export function createInfinitoServer(options = {}) {
       if (pathname === '/healthz') return sendJson(res, 200, { ok: true });
 
       if (pathname === '/api/channels' && req.method === 'GET') {
+        // ?full=1 adds each channel's materials so the client can keep an offline copy
+        // and run the local engine when the network (or the server) is gone.
+        if (url.searchParams.get('full') === '1') {
+          const full = channels.map((c) => ({ ...c, materialCount: (c.materials || []).length }));
+          return sendJson(res, 200, { spec: SPEC, provider: provider ? 'openai-compatible' : 'procedural', channels: full });
+        }
         return sendJson(res, 200, { spec: SPEC, provider: provider ? 'openai-compatible' : 'procedural', channels: engine.listChannels() });
       }
 

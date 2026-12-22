@@ -6,6 +6,12 @@
   <title>Infinito ∞ 无限流</title>
   <meta name="description" content="The feed that is never fetched — always born. An open protocol and local-first engine for infinite, AI-generated, personally-tuned streams.">
   <meta name="theme-color" content="#05060a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Infinito">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070810'/%3E%3Ctext x='32' y='45' font-size='42' text-anchor='middle' fill='%23b3a4ff'%3E%E2%88%9E%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
   <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -19,6 +25,7 @@
     </a>
     <nav class="channels" id="channels" aria-label="Channels"></nav>
     <div class="top-actions">
+      <button class="chip-btn install" id="installBtn" type="button" title="安装到主屏幕" hidden>安装 App</button>
       <button class="chip-btn on" id="autoBtn" type="button" title="自动播放下一片 (A)">自动播放</button>
       <button class="chip-btn" id="panelBtn" type="button" title="兴趣向量" aria-label="兴趣向量">◔</button>
     </div>
@@ -36,6 +43,8 @@
       <div><dt>喜欢</dt><dd id="statLiked">0</dd></div>
       <div><dt>跳过</dt><dd id="statSkipped">0</dd></div>
       <div><dt>变异</dt><dd id="statMutated">0</dd></div>
+      <div><dt>今日</dt><dd id="statToday">0</dd></div>
+      <div><dt>连续天</dt><dd id="statStreak">0</dd></div>
     </dl>
     <p class="fineprint">每一条都是滑到眼前那一刻才生成的。<br>兴趣向量只存在这台设备上，永不离开。</p>
     <p class="fineprint mono" id="modeLine"></p>

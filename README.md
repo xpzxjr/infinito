@@ -56,6 +56,20 @@ Node ≥ 18.17. **Zero dependencies, no build step, no API key.** The built-in p
 
 **No terminal?** Open [`docs/demo.html`](docs/demo.html) — one self-contained file that runs the entire engine (muse + engine + UI + channels) in your browser. GitHub Pages serves the same file at `https://<you>.github.io/infinito/` if you enable Pages (Settings → Pages → Source: **GitHub Actions**; the workflow in `.github/workflows/pages.yml` does the rest).
 
+### Install it as an app (PWA) — no app store required
+
+The page is a full PWA: live at **https://xpzxjr.github.io/infinito/**.
+
+- **iPhone / iPad (Safari)** → Share ⤴ → **Add to Home Screen**
+- **Android (Chrome)** → ⋮ → **Install app** (or the **安装 App** button in the header)
+- **Desktop (Chrome / Edge)** → the install icon in the address bar
+
+Once installed it opens full-screen with its own icon and no address bar, caches its shell with a service worker, and **keeps working offline**: the channels are cached locally and the built-in Muse composer takes over whenever `/api` is unreachable. Files: `public/manifest.webmanifest`, `public/sw.js`, `public/icons/*` (copied into `docs/` by `scripts/build-demo.mjs`).
+
+### Measure what matters (built-in, privacy-first analytics)
+
+`public/analytics.mjs` records the few events a feed needs to be improved — `shard_view`, `shard_ready` (time-to-first-token), `dwell`, `like`, `skip`, `mutate`, `poll_vote`, `install`, `app_open`, `session_end` — into `localStorage`, shows today's shards and your streak in the interest panel, and **sends nothing anywhere** unless you set an endpoint (`<meta name="infinito-analytics" content="…">` or `window.INFINITO_ANALYTICS_ENDPOINT`). See [`docs/ANALYTICS.md`](docs/ANALYTICS.md) for the event schema, derived metrics and a 20-line collector.
+
 ### Bring your own model (optional)
 
 Any OpenAI-compatible `/chat/completions` endpoint works — OpenAI, DeepSeek, OpenRouter, a local Ollama, vLLM…
@@ -87,8 +101,10 @@ export INFINITO_PROVIDER=openai-compatible OPENAI_BASE_URL=http://localhost:1143
 | 📚 **Four shipped channels** | 宇宙重播 (counterfactual evolution) · Founder's Almanac 2027 (startup signals) · 凌晨三点电台 (late-night radio) · Curiosity Wire (true facts). 46 hand-written material units. |
 | 🧩 **Channel-as-data** | A channel is a JSON file in `channels/`. Adding one is a great first PR. |
 | 📱 **Responsive** | Phone-first vertical feed, desktop with a live interest panel. |
-| 🧪 **Tested** | 21 tests on `node --test`, no test framework dependencies. |
-| 📦 **Single-file demo** | `npm run demo` bundles the whole app into `docs/demo.html` (77 KB, offline). |
+| 📲 **Installable PWA** | manifest + Service Worker: Add to Home Screen, full-screen launch, works offline (falls back to the local engine). |
+| 📈 **On-device analytics** | Event queue + today/streak stats; nothing leaves the device unless you set an endpoint. |
+| 🧪 **Tested** | 30 tests on `node --test`, no test framework dependencies. |
+| 📦 **Single-file demo** | `npm run demo` bundles the whole app into `docs/index.html` + `docs/demo.html` (91 KB, offline). |
 
 <p align="center">
 <img src="docs/assets/screenshot-midnight.jpg" alt="Midnight Radio channel" width="49%">
@@ -177,12 +193,14 @@ src/llm-provider.mjs    optional OpenAI-compatible provider
 public/muse.mjs         ✦ generation core: PRNG, composers, interest vector, envelope
 public/engine.mjs       ✦ state loop: stream(), feedback(), lineage
 public/app.js           feed client (server mode + demo mode, same file)
+public/analytics.mjs    local-first analytics: events, aggregates, sendBeacon flush
 public/index.html       UI shell
 public/style.css        editorial dark theme
+public/manifest.webmanifest · public/sw.js · public/icons/   PWA: installable + offline
 channels/*.json         4 shipped channels (46 material units)
-scripts/build-demo.mjs  bundles everything → docs/demo.html
-docs/                   PROTOCOL.md · ARCHITECTURE.md · demo.html · assets/
-test/                   21 tests, `node --test`
+scripts/build-demo.mjs  bundles everything → docs/index.html + docs/demo.html (+ PWA assets)
+docs/                   PROTOCOL.md · ARCHITECTURE.md · ANALYTICS.md · demo.html · assets/
+test/                   30 tests, `node --test`
 ```
 
 ✦ = the two files that define Infinito. Everything else is replaceable.

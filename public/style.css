@@ -134,6 +134,14 @@ button { font-family: inherit; }
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 20%, rgba(10, 12, 20, 0.6));
 }
+.chip-btn.install {
+  color: #06131a;
+  border-color: transparent;
+  background: linear-gradient(135deg, #9df1ff, #b3a4ff);
+  font-weight: 700;
+}
+.chip-btn.install[hidden] { display: none; }
+.chip-btn.install:hover { background: linear-gradient(135deg, #b8f6ff, #c8bcff); color: #06131a; }
 
 /* ------------------------------------------------------------ feed */
 
@@ -453,8 +461,8 @@ button { font-family: inherit; }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 6px;
   margin: 16px 0 12px;
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);

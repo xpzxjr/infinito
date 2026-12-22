@@ -7,6 +7,7 @@
 
 import { createEngine } from './engine.mjs';
 import { mulberry32 } from './muse.mjs';
+import { createAnalytics } from './analytics.mjs';
 
 /* ============================================================ helpers */
 
@@ -35,7 +36,46 @@ const state = {
   pickedPoll: 0,
   stats: { seen: 0, liked: 0, skipped: 0, mutated: 0 },
   recent: new Map(), // channelId → recent material ids (sent as ?exclude=)
+  analytics: null,
+  offline: false,
 };
+
+/* ============================================================ analytics */
+
+const APP_VERSION = '0.2.0';
+
+function appStorage() {
+  try {
+    const k = '__inf.init';
+    window.localStorage.setItem(k, '1');
+    window.localStorage.removeItem(k);
+    return window.localStorage;
+  } catch {
+    return null; // private mode / file:// with storage blocked → in-memory only
+  }
+}
+
+function analyticsConfig() {
+  const meta = document.querySelector('meta[name="infinito-analytics"]');
+  return {
+    endpoint: window.INFINITO_ANALYTICS_ENDPOINT || (meta && meta.content) || '',
+    version: APP_VERSION,
+    storage: appStorage(),
+  };
+}
+
+function track(name, props) {
+  try {
+    if (state.analytics) state.analytics.track(name, props || {});
+  } catch { /* analytics must never break the feed */ }
+}
+
+function logDwell(card) {
+  if (!card || !card.shownAt || !card.shard || !card.shard.id) return;
+  if (card.dwellLogged === card.shownAt) return;
+  card.dwellLogged = card.shownAt;
+  track('dwell', { channel: card.channel.id, shard: card.shard.id, ms: Math.max(0, Date.now() - card.shownAt) });
+}
 
 let feedEl = null;
 let io = null;
@@ -108,18 +148,32 @@ function createLocalTransport(channels) {
   };
 }
 
+const CHANNELS_CACHE_KEY = 'infinito.channels.v1';
+
 async function resolveTransport() {
   // Single-file demo (docs/demo.html): never touch the network at all.
   if (window.INFINITO_DEMO && typeof DEMO_CHANNELS !== 'undefined') return createLocalTransport(DEMO_CHANNELS);
   try {
-    const res = await fetch('/api/channels');
+    const res = await fetch('/api/channels?full=1');
     if (res.ok) {
       const data = await res.json();
+      // Keep an offline copy of the channels so the installed app still works with
+      // no network: the same local engine (procedural composer) takes over.
+      try {
+        window.localStorage.setItem(CHANNELS_CACHE_KEY, JSON.stringify(data.channels));
+      } catch { /* storage full / blocked — online mode still works */ }
       return createServerTransport(data.channels);
     }
   } catch {
-    /* not served by the Node server → fall back to demo mode */
+    /* offline, or not served by the Node server → try caches, then demo mode */
   }
+  try {
+    const cached = JSON.parse(window.localStorage.getItem(CHANNELS_CACHE_KEY) || 'null');
+    if (Array.isArray(cached) && cached.length) {
+      state.offline = true;
+      return createLocalTransport(cached);
+    }
+  } catch { /* ignore corrupt cache */ }
   if (typeof DEMO_CHANNELS !== 'undefined') return createLocalTransport(DEMO_CHANNELS);
   throw new Error('No channels: run the Infinito server, or open the single-file demo.');
 }
@@ -508,6 +562,8 @@ function createCard(channel) {
     bodyText: '',
     ready: false,
     shownAt: 0,
+    dwellLogged: 0,
+    createdAt: Date.now(),
     voted: false,
     timerId: 0,
   };
@@ -558,6 +614,7 @@ function renderHook(card, hook) {
       card.voted = true;
       b.classList.add('picked');
       card.hook.classList.add('voted');
+      track('poll_vote', { channel: card.channel.id, shard: card.shard && card.shard.id, option });
     });
     opts.append(b);
   }
@@ -584,6 +641,13 @@ function applyReady(card, ready) {
   card.why.append(spark, wtxt);
 
   if (ready.hook) renderHook(card, ready.hook);
+
+  track('shard_ready', {
+    channel: card.channel.id,
+    shard: ready.id,
+    ms: Date.now() - card.createdAt,
+    mutated: !!card.parentShard,
+  });
 
   if (card === state.active) startTimer(card);
   if (card === state.cards[state.cards.length - 1]) ensureNext(card);
@@ -658,6 +722,7 @@ function clearTimer(card) {
 
 function activateCard(card) {
   if (state.active === card) return;
+  logDwell(state.active);
   clearTimer(state.active);
   state.active = card;
 
@@ -667,6 +732,14 @@ function activateCard(card) {
     card.shownAt = Date.now();
     state.stats.seen += 1;
     renderStats();
+    track('shard_view', {
+      channel: card.channel.id,
+      shard: card.shard && card.shard.id,
+      kind: card.shard && card.shard.kind,
+      latencyMs: card.shownAt - card.createdAt,
+      parent: card.parentShard ? card.parentShard.id : null,
+    });
+    renderLocalStats();
   }
   const accent = (card.shard && card.shard.visual && card.shard.visual.palette[2]) || card.channel.accent || '#b3a4ff';
   document.documentElement.style.setProperty('--accent', accent);
@@ -708,6 +781,7 @@ function onLike(card) {
   state.stats.liked += 1;
   renderStats();
   clearTimer(card);
+  track('like', { channel: card.channel.id, shard: card.shard && card.shard.id, ms: Date.now() - card.shownAt });
   sendFeedback(card, 'like', Date.now() - card.shownAt);
   setTimeout(() => advance(card), 420);
 }
@@ -716,6 +790,7 @@ function onSkip(card) {
   state.stats.skipped += 1;
   renderStats();
   clearTimer(card);
+  track('skip', { channel: card.channel.id, shard: card.shard && card.shard.id, ms: Date.now() - card.shownAt });
   sendFeedback(card, 'skip', Date.now() - card.shownAt);
   advance(card);
 }
@@ -734,6 +809,7 @@ function mutateFrom(card) {
   clearTimer(card);
   state.stats.mutated += 1;
   renderStats();
+  track('mutate', { channel: card.channel.id, shard: card.shard.id });
 
   const child = appendCard({ channel: card.channel, mutate: card.shard.id, parent: card.shard });
   child.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -780,6 +856,18 @@ function renderStats() {
   set('statMutated', s.mutated);
 }
 
+/** On-device numbers from analytics.mjs: today's shards + consecutive days. */
+function renderLocalStats() {
+  if (!state.analytics) return;
+  try {
+    const a = state.analytics.stats();
+    const t = document.getElementById('statToday');
+    const k = document.getElementById('statStreak');
+    if (t) t.textContent = String(a.todayShards);
+    if (k) k.textContent = String(a.streak);
+  } catch { /* ignore */ }
+}
+
 /* ============================================================ channels & boot */
 
 function buildChannels() {
@@ -802,8 +890,10 @@ function buildChannels() {
 
 function switchChannel(channel) {
   if (state.channel && state.channel.id === channel.id && state.cards.length) return;
+  logDwell(state.active);
   clearTimer(state.active);
   state.active = null;
+  track('channel_switch', { channel: channel.id });
   for (const c of state.cards) {
     if (io) io.unobserve(c.el);
     clearTimer(c);
@@ -867,8 +957,84 @@ function bindResize() {
   });
 }
 
+/* ============================================================ app shell (PWA) */
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (location.protocol !== 'https:' && !local) return; // SW only on https (or localhost)
+  const go = () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+      console.warn('[infinito] service worker registration failed', err);
+    });
+  };
+  if (document.readyState === 'complete') go();
+  else window.addEventListener('load', go, { once: true });
+}
+
+function isStandalone() {
+  return (
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true
+  );
+}
+
+/** "安装 App" button: native prompt where available (Chrome/Edge/Android), a hint on iOS Safari. */
+function setupInstall() {
+  const btn = $('#installBtn');
+  if (!btn || isStandalone()) return;
+
+  let deferred = null;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS) btn.hidden = false; // iOS Safari never fires beforeinstallprompt
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e;
+    btn.hidden = false;
+  });
+  window.addEventListener('appinstalled', () => {
+    btn.hidden = true;
+    track('install', { outcome: 'installed' });
+  });
+
+  btn.addEventListener('click', async () => {
+    if (deferred) {
+      track('install', { outcome: 'prompt' });
+      deferred.prompt();
+      const choice = await deferred.userChoice.catch(() => null);
+      track('install', { outcome: choice && choice.outcome === 'accepted' ? 'accepted' : 'dismissed' });
+      deferred = null;
+      btn.hidden = true;
+    } else if (isIOS) {
+      const hint = $('#hint');
+      if (hint) {
+        hint.textContent = '点下方 分享 ⤴ → 「添加到主屏幕」，即可全屏使用';
+        hint.hidden = false;
+        hint.style.display = 'block';
+        setTimeout(() => { hint.style.display = ''; hint.hidden = true; }, 6000);
+      }
+      track('install', { outcome: 'ios-hint' });
+    }
+  });
+}
+
+function bindLifecycle() {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      logDwell(state.active);
+      try { if (state.analytics) state.analytics.flush(); } catch { /* ignore */ }
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    logDwell(state.active);
+    try { if (state.analytics) state.analytics.end(); } catch { /* ignore */ }
+  });
+}
+
 async function boot() {
   feedEl = $('#feed');
+  state.analytics = createAnalytics(analyticsConfig());
   try {
     state.transport = await resolveTransport();
     state.channels = await state.transport.listChannels();
@@ -895,7 +1061,11 @@ async function boot() {
 
   const modeLine = $('#modeLine');
   if (modeLine) {
-    modeLine.textContent = state.transport.mode === 'demo' ? '离线演示模式 · 单文件运行' : '本地引擎已连接 · infinito/0.1';
+    modeLine.textContent = state.offline
+      ? '离线模式 · 已缓存的频道在本机生成'
+      : state.transport.mode === 'demo'
+        ? '离线演示模式 · 单文件运行'
+        : '本地引擎已连接 · infinito/0.1';
   }
 
   buildChannels();
@@ -908,6 +1078,11 @@ async function boot() {
   $('#panelBtn').addEventListener('click', () => $('#panel').classList.toggle('open'));
   bindKeys();
   bindResize();
+  bindLifecycle();
+  setupInstall();
+  registerServiceWorker();
+  renderLocalStats();
+  track('app_open', { mode: state.transport.mode, offline: state.offline, standalone: isStandalone() });
 }
 
 boot();

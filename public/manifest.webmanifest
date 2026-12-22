@@ -1,0 +1,26 @@
+{
+  "name": "Infinito — the feed that is never fetched",
+  "short_name": "Infinito",
+  "description": "The feed that is never fetched — always born. An infinite, AI-generated, personally-tuned stream that lives only on your device.",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
+  "categories": ["entertainment", "news", "magazines"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "宇宙重播", "short_name": "宇宙", "url": "./index.html#cosmos-rewind-zh" },
+    { "name": "凌晨三点电台", "short_name": "电台", "url": "./index.html#midnight-radio-zh" },
+    { "name": "Founder's Almanac 2027", "short_name": "Almanac", "url": "./index.html#founder-almanac" }
+  ]
+}

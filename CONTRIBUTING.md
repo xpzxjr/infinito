@@ -17,7 +17,7 @@ Thanks for being here. Infinito is an open protocol proposal — the most useful
 
 ```bash
 git clone https://github.com/xpzxjr/infinito.git && cd infinito
-node --test                    # 21 tests, < 1s
+node --test                    # 30 tests, < 1s
 node bin/infinito.mjs          # http://localhost:8787
 npm run demo                   # rebuild docs/demo.html after touching public/*
 ```

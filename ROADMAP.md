@@ -17,7 +17,9 @@ take the same row; winners are whoever ships something testable.
 - [x] lineage / mutation, on-device interest vector, `why` on every shard
 - [x] zero-dependency server + editorial feed UI + generative canvas art
 - [x] single-file demo (`docs/demo.html`, GitHub Pages ready)
-- [x] 21 tests on `node --test`, CI on Node 18/20/22
+- [x] installable PWA: manifest, icons, service worker, offline fallback to the local engine
+- [x] local-first analytics skeleton (`public/analytics.mjs`) + `docs/ANALYTICS.md`
+- [x] 30 tests on `node --test`, CI on Node 18/20/22
 
 ### M1 — "It sings"
 - [ ] LLM provider: true token streaming (deltas from the model, not post-chunked)

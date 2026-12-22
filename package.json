@@ -1,6 +1,6 @@
 {
   "name": "infinito",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The feed that is never fetched — always born. An open protocol and local-first engine for infinite, AI-generated, personally-tuned streams.",
   "type": "module",
   "license": "MIT",

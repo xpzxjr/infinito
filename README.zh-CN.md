@@ -54,6 +54,20 @@ Node ≥ 18.17，**零依赖、无需构建、无需 API Key**。内置的"程�
 
 **不想开终端？** 打开 [`docs/demo.html`](docs/demo.html)——一个自包含单文件，把整个引擎（muse + engine + 界面 + 频道）放进浏览器里跑。开启 GitHub Pages 后，它就是你的在线试玩页（Settings → Pages → Source: **GitHub Actions**，`.github/workflows/pages.yml` 已备好）。
 
+### 装成 App（PWA）——不用上架应用商店
+
+这个页面本身就是完整 PWA，线上地址：**https://xpzxjr.github.io/infinito/**
+
+- **iPhone / iPad（Safari）** → 分享 ⤴ → **添加到主屏幕**
+- **安卓（Chrome）** → ⋮ → **安装应用**（或直接点页面右上角的「安装 App」）
+- **桌面（Chrome / Edge）** → 地址栏右侧的安装图标
+
+装好之后是全屏启动、有自己的图标、没有地址栏；Service Worker 会缓存应用外壳，**断网也能刷**——频道缓存在本机，`/api` 连不上时自动切回内置的 Muse 生成器。相关文件：`public/manifest.webmanifest`、`public/sw.js`、`public/icons/*`（`scripts/build-demo.mjs` 会一并复制到 `docs/`）。
+
+### 自带埋点（本地优先，默认不出设备）
+
+`public/analytics.mjs` 只记录改进信息流真正需要的少数事件——`shard_view`、`shard_ready`（首字延迟）、`dwell`、`like`、`skip`、`mutate`、`poll_vote`、`install`、`app_open`、`session_end`——存在 `localStorage`，并在兴趣面板里显示「今日」「连续天」。**不配置 endpoint 就什么都不会发出去**（`<meta name="infinito-analytics" content="…">` 或 `window.INFINITO_ANALYTICS_ENDPOINT` 开启上报）。事件表、派生指标和一个 20 行的收集器示例见 [`docs/ANALYTICS.md`](docs/ANALYTICS.md)。
+
 ### 接入你自己的大模型（可选）
 
 任何 OpenAI 兼容的 `/chat/completions` 端点都行——OpenAI、DeepSeek、OpenRouter、本地 Ollama、vLLM……
@@ -79,8 +93,10 @@ node bin/infinito.mjs
 | 🎨 **生成式视觉** | 5 种 Canvas 图案（`orbit` `nebula` `rain` `signal` `constellation`），由种子 + 4 色调色板绘制，零图片素材 |
 | 📚 **内置 4 个频道** | 宇宙重播 · Founder's Almanac 2027 · 凌晨三点电台 · Curiosity Wire（46 个手写素材单元） |
 | 🧩 **频道即数据** | 一个频道就是一个 JSON 文件，放在 `channels/`——最适合第一个 PR |
-| 🧪 **21 个测试** | 只用 `node --test`，没有测试框架依赖 |
-| 📦 **单文件演示** | `npm run demo` 把整个应用打进 `docs/demo.html`（约 77 KB，可离线） |
+| 📲 **可安装 PWA** | `manifest` + Service Worker：添加到主屏幕、全屏启动、断网可用（自动切本地引擎） |
+| 📈 **本机埋点** | 事件队列 + 今日/连续天统计；默认不出设备，配一个 endpoint 即可上报 |
+| 🧪 **30 个测试** | 只用 `node --test`，没有测试框架依赖 |
+| 📦 **单文件演示** | `npm run demo` 把整个应用打进 `docs/index.html` + `docs/demo.html`（约 91 KB，可离线） |
 
 ## 它是怎么跑的
 
